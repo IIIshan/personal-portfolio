@@ -20,7 +20,7 @@ All personal content lives in **one TypeScript file** (`src/data/content.ts`). T
 - **Single-file content** — edit `content.ts` to update everything; no component changes needed
 - **Cyberpunk Mono palette** — four accent colors (mint, cyan, orange, purple) defined as CSS custom properties
 - **Dockerized** — runs in Docker containers
-- **CI/CD Automated** — automatic deployment via GitHub Actions on every push
+- **CI/CD Automated** — automatic deployment via Cloudflare Pages on every push
 
 ## Tech Stack
 
@@ -31,9 +31,9 @@ All personal content lives in **one TypeScript file** (`src/data/content.ts`). T
 | Routing     | React Router v6                     |
 | Styling     | Plain CSS with custom properties    |
 | Fonts       | Inter (body), JetBrains Mono (UI)   |
-| Production  | Caddy 2 (auto HTTPS + static serve) |
-| CI/CD       | GitHub Actions                      |
-| Container   | Docker                              |
+| Production  | Cloudflare Pages (edge static hosting)    |
+| CI/CD       | Cloudflare Pages Git integration          |
+| Container   | Docker (local preview only)               |
 
 ## Project Structure
 
@@ -124,71 +124,54 @@ Edit the CSS custom properties in [`src/index.css`](src/index.css):
 
 ## Deployment
 
-Production runs as a single Docker container using [Caddy](https://caddyserver.com/) for static file serving and automatic HTTPS via Let's Encrypt.
+The site is a static build (`vite build` → `dist/`) hosted on **Cloudflare Pages**. There is no server to maintain: Cloudflare serves the files from its edge, so the site stays up when any individual machine or ISP does not.
 
 ### Architecture
 
 ```
-GitHub Push → GitHub Actions → VPS (206.189.131.132)
-                                        │
-                                   ┌────▼────┐
-                                   │  Caddy  │  ← serves static files + auto HTTPS
-                                   │  :443   │     (runs inside Docker container)
-                                   └─────────┘
+GitHub push  →  Cloudflare Pages build  →  edge (global)
+                 npm ci && npm run build           │
+                                          ishanrana.dev  (apex)
+                                          www  →  301  →  apex
 ```
 
 ### How It Works
 
-1. **Push to main branch** → Triggers GitHub Actions workflow
-2. **GitHub Actions** → SSH into VPS, pull latest code, build Docker image
-3. **VPS** → Stops old container, starts new container with new image
-4. **Caddy** → Automatically provisions SSL certificates via Let's Encrypt
+1. **Push to `main`** → Pages builds the project automatically
+2. Build command `npm run build`, output directory `dist`
+3. **`public/_redirects`** gives the SPA its deep links
+4. **`public/_headers`** sets CSP, HSTS, and long-lived caching for `/assets/*`
 
-### Prerequisites
+### The two files that matter
 
-- A VPS running Ubuntu (22.04 or 24.04) with Docker installed
-- A domain with DNS A records pointing to the VPS IP
-- GitHub repository with the following secrets configured:
+| File | Purpose |
+|------|---------|
+| `public/_redirects` | SPA fallback. Without it, refreshing `/stack` returns a 404. **Update this whenever you add a route.** |
+| `public/_headers` | Security headers and asset caching, translated from the old Caddyfile. |
 
-| Secret | Description |
-|--------|-------------|
-| `VPS_HOST` | Your VPS IP address |
-| `VPS_USERNAME` | SSH username (e.g., `root`) |
-| `VPS_SSH_KEY` | Private SSH key (base64 encoded) |
+Routes are declared in `src/data/fileTree.ts`. Every `path:` in that file needs a matching line in `_redirects` — the two are not generated from each other.
 
-### First-Time Setup
+There is deliberately no `/* /index.html 200` wildcard. Pages applies redirects even when a static asset matches, so the wildcard would swallow `/assets/*.js` and break the site.
 
-1. Clone the repository on your VPS:
+### Local preview
+
+Docker is retained for local use only:
 
 ```bash
-mkdir -p ~/Personal_Portfolio
-git clone https://github.com/IIIshan/personal-portfolio.git ~/Personal_Portfolio
-cd ~/Personal_Portfolio
-docker build -t portfolio-web:latest .
-docker run -d --name portfolio-web -p 80:80 -p 443:443 -v caddy_data:/data -v caddy_config:/config --restart unless-stopped portfolio-web:latest
+docker compose up --build      # http://localhost
 ```
 
-2. Wait for Let's Encrypt to provision SSL certificates (automatic)
-
-### Updating
-
-Simply push changes to the `main` branch. CI/CD will automatically deploy to your VPS.
-
-### Manual Deploy
-
-To trigger a deployment manually:
-1. Go to GitHub repository → Actions
-2. Select "Deploy to VPS" workflow
-3. Click "Run workflow"
+`Dockerfile` and `Caddyfile` are no longer part of the production path.
 
 ### Key Files
 
 | File | Purpose |
 |------|---------|
-| `Dockerfile` | Multi-stage build: `node:22-alpine` compiles the app → `caddy:2-alpine` serves `dist/` |
-| `Caddyfile` | Static file serving, SPA fallback, gzip, security headers, auto HTTPS |
-| `docker-compose.prod.yml` | Production container config with persistent volumes |
-| `.github/workflows/deploy.yml` | GitHub Actions workflow for automated deployment |
+| `public/_redirects` | SPA route fallback |
+| `public/_headers` | Security headers, asset caching |
+| `Dockerfile` | Multi-stage local build: `node:22-alpine` → `caddy:2-alpine` |
+| `Caddyfile` | Local preview only |
+| `src/data/fileTree.ts` | Route definitions — must stay in sync with `_redirects` |
 
 ## License
 
