@@ -1,0 +1,274 @@
+/* Properties — one compact summary line under the title; the disclosure opens
+   the full Obsidian Properties table. Rows are 28px (4px rhythm): 20px line +
+   4px padding; chips are 24px so a chip row is the same height as a text row.
+   Keys are muted (QW2): cyan stays on links and tags only. */
+
+.props {
+  margin: 14px 0 26px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-ui);
+  line-height: 20px;
+}
+
+/* Closed state: role · focus · location, one calm line. */
+.props-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: calc(100% + 16px);
+  min-height: var(--tap-min);
+  margin: 0 -8px;
+  padding: 2px 8px;
+  border-radius: var(--radius-s);
+  color: var(--fg-muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  line-height: 20px;
+  text-align: left;
+  transition: color var(--dur-fast) ease, background-color var(--dur-fast) ease;
+}
+
+.props-summary-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.props-sep {
+  color: var(--fg-faint);
+}
+
+.props-summary-chev {
+  flex-shrink: 0;
+  color: var(--fg-muted);
+  transition: transform var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+
+.props-summary.is-open .props-summary-chev {
+  transform: rotate(180deg);
+}
+
+@media (hover: hover) {
+  .props-summary:hover {
+    color: var(--fg-primary);
+    background: var(--bg-hover);
+  }
+  .props-summary:hover .props-summary-chev {
+    color: var(--fg-primary);
+  }
+}
+
+.props-summary:focus-visible {
+  outline-offset: -2px;
+}
+
+.props-body {
+  margin-top: 4px;
+}
+
+.props-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: var(--tap-min);
+  margin: 0 -8px 2px;
+  padding: 0 8px;
+}
+
+.props-label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+/* The phone used to repeat who/where under the title; the summary line now
+   carries role · focus · location, so the duplicate subtitle steps aside. */
+.note-head:has(.props-summary) .note-subtitle {
+  display: none;
+}
+
+.props-mode[aria-pressed='true'] {
+  color: var(--tone, var(--fg-pure));
+  background: color-mix(in srgb, var(--tone, var(--fg-pure)) 10%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone, var(--fg-pure)) 55%, transparent);
+}
+
+/* ─── Rows ────────────────────────────────────────────────────────────── */
+
+.props-list {
+  display: grid;
+  grid-template-columns: minmax(136px, max-content) minmax(0, 1fr);
+  column-gap: 16px;
+  margin: 0 -8px;
+}
+
+/* Each row spans the grid and shares its columns, so keys align and the row
+   can still take a hover background. */
+.props-row {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  align-items: start;
+  padding: 4px 8px;
+  border-radius: var(--radius-s);
+  transition: background-color var(--dur-fast) ease;
+}
+
+.props-row--tags,
+.props-row--contact {
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+
+.props-row--tags .props-key,
+.props-row--contact .props-key {
+  padding-top: 2px;
+}
+
+.props-key {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--fg-muted);
+  white-space: nowrap;
+  transition: color var(--dur-fast) ease;
+}
+
+.props-type {
+  flex-shrink: 0;
+  color: var(--fg-muted);
+}
+
+.props-val {
+  min-width: 0;
+  color: var(--fg-primary);
+  overflow-wrap: anywhere;
+}
+
+@media (hover: hover) {
+  .props--ui .props-row:hover {
+    background: var(--bg-hover);
+  }
+  .props-row:hover .props-key {
+    color: var(--fg-secondary);
+  }
+}
+
+.prop-num {
+  color: var(--fg-pure);
+}
+
+.prop-list {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+/* ─── Source (YAML) ───────────────────────────────────────────────────── */
+
+.props--source .props-list {
+  grid-template-columns: minmax(120px, max-content) minmax(0, 1fr);
+  padding: 6px 0;
+}
+
+.props--source .props-row {
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+
+.props--source .props-key {
+  gap: 0;
+  color: var(--fg-secondary);
+}
+
+.props-colon,
+.prop-q {
+  color: var(--fg-muted);
+}
+
+/* contact: / tags: as YAML flow sequences, each item still a link */
+.prop-yaml-seq {
+  overflow-wrap: anywhere;
+}
+
+.prop-yaml-item {
+  white-space: nowrap;
+}
+
+.prop-yaml-link {
+  color: var(--tone, var(--accent-primary));
+  text-decoration: none;
+  border-radius: 2px;
+}
+
+@media (hover: hover) {
+  .prop-yaml-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+/* The GitHub mark on a project's source row keeps the contact tint. */
+.props-type.ic--github {
+  color: var(--accent-a);
+}
+
+.props-fence {
+  color: var(--fg-muted);
+  letter-spacing: 0.1em;
+  line-height: 1;
+  user-select: none;
+}
+
+/* ─── Phone ───────────────────────────────────────────────────────────── */
+
+@media (max-width: 767px) {
+  .props {
+    margin: 12px 0 22px;
+  }
+  /* Two lines at most: the summary stays compact but keeps all three facts
+     visible without opening the table. */
+  .props-summary-text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    white-space: normal;
+  }
+  .props-list {
+    grid-template-columns: minmax(96px, max-content) minmax(0, 1fr);
+    column-gap: 12px;
+  }
+  .props--source .props-list {
+    grid-template-columns: minmax(88px, max-content) minmax(0, 1fr);
+  }
+}
+
+/* Narrow phones (360): the type icons step aside so two contact chips share a row */
+@media (max-width: 380px) {
+  .props-type {
+    display: none;
+  }
+  .props-list {
+    grid-template-columns: minmax(72px, max-content) minmax(0, 1fr);
+  }
+}
+
+@media (pointer: coarse) {
+  .props-row--tags,
+  .props-row--contact {
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+  .props-row--tags .props-key,
+  .props-row--contact .props-key {
+    padding-top: 6px;
+  }
+}

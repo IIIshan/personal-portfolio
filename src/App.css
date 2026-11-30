@@ -1,0 +1,122 @@
+/* App shell layout: sidebar | workspace(tabs, body[main | panel], status).
+   ≥1024px drops the ribbon; the sidebar and outline are both opt-in. */
+
+.app {
+  height: 100%;
+  display: flex;
+  background: var(--bg-void);
+  overflow: hidden;
+  --measure: var(--measure-prose);
+}
+
+.app.has-panel {
+  --measure: var(--measure-prose);
+}
+
+.workspace {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-base);
+}
+
+.workspace-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+}
+
+/* The status bar is a flow footer below this body, so the editor only needs a
+   comfortable tail — not the 96px lane that was reserved for the old floating
+   bar. Wide (graph) views keep their own bottom padding. */
+.workspace .editor-scroll:not(.editor-scroll--wide) {
+  padding-bottom: var(--sp-7);
+}
+
+.main {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  background: var(--bg-base);
+}
+
+/* The owner's 100px editor grid: a fixed backdrop behind the pane (it does
+   not scroll), kept out of the reading column so it never sits behind text.
+   It fades in with distance from the column, so it only shows in wide gutters. */
+.main::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 100px 100px;
+  background-position: center top;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    #000 calc(50% - var(--measure) / 2 - 240px),
+    transparent calc(50% - var(--measure) / 2 - 40px),
+    transparent calc(50% + var(--measure) / 2 + 40px),
+    #000 calc(50% + var(--measure) / 2 + 240px)
+  );
+  mask-image: linear-gradient(
+    90deg,
+    #000 calc(50% - var(--measure) / 2 - 240px),
+    transparent calc(50% - var(--measure) / 2 - 40px),
+    transparent calc(50% + var(--measure) / 2 + 40px),
+    #000 calc(50% + var(--measure) / 2 + 240px)
+  );
+}
+
+/* Wide views (graph) draw their own canvas; phones have no gutters. */
+.main:has(.editor-scroll--wide)::before {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .main::before {
+    display: none;
+  }
+}
+
+/* Touch tablets get the desktop chrome — enlarge its hit targets to 44px. */
+@media (pointer: coarse) and (min-width: 768px) {
+  .app {
+    --tabs-h: 48px;
+    --viewheader-h: 48px;
+    --status-h: 48px;
+  }
+  .ribbon-btn {
+    width: 44px;
+    height: 44px;
+  }
+  .tab {
+    height: 45px;
+  }
+  .tab-ink {
+    bottom: 43px;
+  }
+  .sb-item {
+    height: 44px;
+    min-height: 44px;
+  }
+}
+
+/* Narrow-desktop band: keep the reading measure near 70ch with the panel docked. */
+@media (min-width: 1200px) and (max-width: 1359px) {
+  .app {
+    --panel-w: 256px;
+    --sidebar-w: 248px;
+  }
+  .app .editor-scroll {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+}

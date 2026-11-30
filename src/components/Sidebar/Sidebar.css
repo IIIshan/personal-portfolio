@@ -1,140 +1,528 @@
-#sidebar {
-  width: var(--sidebar-width);
-  height: 100%;
-  background-color: var(--bg-surface);
-  border-right: 1px solid var(--border-main);
+.sidebar {
+  width: var(--sidebar-w);
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  flex-shrink: 0;
-  z-index: 10;
-  transition: width 0.2s ease;
-  overflow: hidden;
-}
-
-#sidebar.sidebar--collapsed {
-  width: 48px;
+  min-height: 0;
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border-main);
+  z-index: calc(var(--z-workspace) + 5);
 }
 
 .sidebar-header {
-  padding: 14px 16px;
-  border-bottom: 1px solid var(--border-main);
+  height: var(--tabs-h);
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-height: 48px;
+  padding: 0 8px 0 16px;
+  border-bottom: 1px solid var(--border-main);
+}
+
+.sidebar-title {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+.sidebar-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.sidebar-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px 0 24px;
+}
+
+/* ─── Tree (Obsidian nav-item: inset rows, 28px, 16px indent) ─────────── */
+
+.tree ul {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.tree-item {
+  --depth: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap-min);
+  margin: 0 6px;
+  padding: 4px 10px 4px calc(26px + var(--depth) * 16px);
+  border-radius: var(--radius-s);
+  color: var(--fg-secondary);
+  text-decoration: none;
+  font-family: var(--font-mono);
+  font-size: var(--fs-ui);
+  line-height: 20px;
+  transition: color var(--dur-fast) ease, background-color var(--dur-fast) ease;
+}
+
+@media (hover: hover) {
+  .tree-item:hover {
+    color: var(--fg-pure);
+    background: var(--bg-hover);
+  }
+}
+
+.tree-item:focus-visible {
+  outline-offset: -2px;
+}
+
+.tree-icon {
+  display: flex;
+  color: var(--tone-hi, var(--tone));
+  opacity: var(--icon-rest-opacity, 0.8);
   flex-shrink: 0;
 }
 
-.sidebar--collapsed .sidebar-header {
-  justify-content: center;
-  padding: 14px 0;
-}
-
-/* vault-title as a button */
-.vault-title {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  color: var(--fg-pure);
-  text-transform: uppercase;
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  white-space: nowrap;
+.tree-label {
   overflow: hidden;
   text-overflow: ellipsis;
-  transition: color 0.2s ease;
-  flex: 1;
+  white-space: nowrap;
   min-width: 0;
-  text-align: left;
 }
 
-.vault-title:hover {
-  color: var(--accent-primary);
+.tree-item.is-active,
+.tree-folder-row.is-active .tree-item {
+  color: var(--fg-pure);
+  font-weight: 500;
+  background: color-mix(in srgb, var(--tone) 12%, transparent);
 }
 
-/* vault-actions collapse button */
-.vault-actions {
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
+/* Active marker sits inside the row, not at the sidebar edge */
+.tree-item.is-active::before,
+.tree-folder-row.is-active .tree-item::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 7px;
+  bottom: 7px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--tone-hi, var(--tone));
+}
+
+.tree-item.is-active .tree-icon {
+  opacity: 1;
+}
+
+/* Folder rows: chevron toggle + folder-note link */
+.tree-folder-row {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+}
+
+.tree-chevron {
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1;
+  width: 20px;
+  height: 20px;
   display: flex;
   align-items: center;
   justify-content: center;
+  border-radius: var(--radius-s);
+  color: var(--fg-muted);
+}
+
+.tree-chevron .ic {
+  transition: transform var(--dur-fast) ease;
+}
+
+.tree-chevron.is-open .ic {
+  transform: rotate(90deg);
+}
+
+@media (hover: hover) {
+  .tree-chevron:hover {
+    color: var(--fg-pure);
+    background: var(--bg-active);
+  }
+}
+
+.tree-item--folder {
+  flex: 1;
+  color: var(--fg-primary);
+  font-weight: 500;
+}
+
+.tree-children {
+  position: relative;
+}
+
+/* Indent guide, under the folder's chevron */
+.tree-children::before {
+  content: '';
+  position: absolute;
+  left: 18px;
+  top: 2px;
+  bottom: 2px;
+  width: 1px;
+  background: var(--border-main);
+}
+
+/* ─── Tags pane ────────────────────────────────────────────────────────── */
+
+.pane {
+  margin-top: 16px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px 4px 6px;
+}
+
+.pane-title {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+.pane-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap-min);
+  padding: 0 6px;
+  border-radius: var(--radius-s);
+  color: var(--fg-muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.pane-toggle .ic {
+  transition: transform var(--dur-fast) ease;
+}
+
+.pane-toggle.is-open .ic {
+  transform: rotate(90deg);
+}
+
+.pane-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  color: var(--fg-muted);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .pane-toggle:hover {
+    color: var(--fg-pure);
+  }
+  .pane-link:hover {
+    color: var(--accent-a);
+  }
+}
+
+.pane-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.pane-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: var(--tap-min);
+  margin: 0 6px;
+  padding: 4px 10px 4px 26px;
+  border-radius: var(--radius-s);
+  color: var(--fg-secondary);
+  text-decoration: none;
+  font-family: var(--font-mono);
+  font-size: var(--fs-ui);
+  line-height: 20px;
+}
+
+@media (hover: hover) {
+  .pane-item:hover {
+    color: var(--fg-pure);
+    background: var(--bg-hover);
+  }
+}
+
+.pane-item:focus-visible {
+  outline-offset: -2px;
+}
+
+.pane-item.is-active {
+  color: var(--fg-pure);
+  font-weight: 500;
+  background: color-mix(in srgb, var(--accent-a) 12%, transparent);
+}
+
+.pane-hash {
+  color: var(--accent-a);
+  margin-right: 1px;
+}
+
+.pane-item-count {
+  font-size: var(--fs-meta);
+  font-weight: 400;
+  color: var(--fg-muted);
+}
+
+/* ─── Footer: vault profile (NH4) + contact, reachable from every note ── */
+
+.sidebar-foot {
+  position: relative;
   flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  height: 44px;
+  padding: 0 6px;
+  border-top: 1px solid var(--border-main);
 }
 
-.vault-actions svg {
-  width: 14px;
-  height: 14px;
-  stroke: var(--fg-muted);
-  transition: stroke 0.2s ease;
-}
-
-.vault-actions:hover svg {
-  stroke: var(--fg-pure);
-}
-
-.tree-container {
-  flex-grow: 1;
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding: 16px 0;
-}
-
-/* ─── Mobile overlay drawer ──────────────────────────────────────────────── */
-
-@media (max-width: 767px) {
-  /* Mobile: sidebar is always fixed off-screen; slides in when open */
-  #sidebar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    width: 85vw;
-    max-width: 320px;
-    z-index: 100;
-    transform: translateX(-100%);
-    transition: transform 0.25s ease-out;
-  }
-
-  #sidebar.sidebar--mobile-open {
-    transform: translateX(0);
-  }
-
-  /* On mobile, sidebar should be expanded (show labels, not just icons) */
-  #sidebar.sidebar--collapsed {
-    width: 85vw;
-    max-width: 320px;
+@media (pointer: fine) {
+  .sidebar-foot .contact-icon {
+    min-width: 26px;
+    min-height: 26px;
+    height: 26px;
   }
 }
 
-/* Dark scrim behind the drawer */
-.sidebar-backdrop {
+.vault-menu-wrap {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.vault-switch {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 6px 0 8px;
+  border-radius: var(--radius-m);
+  text-align: left;
+  transition: background-color var(--dur-fast) ease, scale 120ms ease;
+}
+
+@media (hover: hover) {
+  .vault-switch:hover {
+    background: var(--bg-hover);
+  }
+}
+
+/* Smallest phones: the tag count steps aside for three 44px contact targets */
+@media (max-width: 379px) {
+  .vault-stats-tags {
+    display: none;
+  }
+}
+
+.vault-switch:active,
+.vault-switch.is-open {
+  background: var(--bg-active);
+}
+
+.vault-glyph {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--accent-primary-hi);
+}
+
+.vault-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 15px;
+}
+
+.vault-title {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fg-pure);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vault-stats {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  color: var(--fg-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+
+.vault-menu {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: calc(100% + 6px);
+  z-index: var(--z-preview);
+  padding: 4px;
+  border-radius: var(--radius-l);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-pop);
+  transform-origin: 30% 100%;
+  animation: vaultMenuIn 160ms var(--ease-out) both;
+}
+
+@keyframes vaultMenuIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.97);
+  }
+}
+
+.vault-menu-head {
+  padding: 6px 8px 6px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  color: var(--fg-muted);
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.vault-menu-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  padding: 0 8px;
+  border-radius: var(--radius-s);
+  font-family: var(--font-mono);
+  font-size: var(--fs-ui);
+  color: var(--fg-primary);
+  text-align: left;
+}
+
+.vault-menu-item .ic {
+  color: var(--fg-muted);
+}
+
+.vault-menu-item kbd {
+  margin-left: auto;
+}
+
+.vault-menu-item:focus-visible {
+  outline: none;
+  background: var(--bg-active);
+  color: var(--fg-pure);
+}
+
+@media (hover: hover) {
+  .vault-menu-item:hover {
+    background: var(--bg-hover);
+    color: var(--fg-pure);
+  }
+}
+
+@media (pointer: coarse) {
+  .vault-switch {
+    height: 44px;
+    padding-right: 4px;
+  }
+  .vault-menu-item {
+    min-height: 44px;
+  }
+}
+
+/* ─── Mobile drawer ───────────────────────────────────────────────────── */
+
+.sidebar--drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: min(86vw, 330px);
+  z-index: var(--z-drawer);
+  transform: translateX(-100%);
+  visibility: hidden;
+  transition: transform var(--dur-med) var(--ease-out), visibility 0s linear var(--dur-med);
+  box-shadow: none;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.sidebar--drawer.is-open {
+  transform: translateX(0);
+  visibility: visible;
+  transition: transform var(--dur-med) var(--ease-out), visibility 0s;
+  box-shadow: var(--shadow-drawer);
+}
+
+.sidebar--drawer .sidebar-header {
+  height: 52px;
+  padding-left: 16px;
+}
+
+.sidebar--drawer .sidebar-foot {
+  height: auto;
+  min-height: 56px;
+  padding: 4px 6px;
+}
+
+.drawer-scrim {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.5);
-  z-index: 99;
+  z-index: calc(var(--z-drawer) - 1);
+  background: var(--scrim);
   opacity: 0;
-  animation: backdropFadeIn 0.25s ease-out forwards;
+  pointer-events: none;
+  transition: opacity var(--dur-med) ease;
 }
 
-@keyframes backdropFadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+.drawer-scrim.is-open {
+  opacity: 1;
+  pointer-events: auto;
 }
 
-/* Respect reduced-motion preference */
-@media (prefers-reduced-motion: reduce) {
-  #sidebar.sidebar--mobile-open {
-    transition: none;
+@media (pointer: coarse) {
+  .tree-chevron {
+    left: 6px;
+    width: 40px;
+    height: 44px;
   }
-  .sidebar-backdrop {
-    animation: none;
-    opacity: 1;
+
+  .tree-item {
+    padding-left: calc(42px + var(--depth) * 16px);
+  }
+
+  .tree-children::before {
+    left: 26px;
+  }
+
+  .pane-item {
+    padding-left: 42px;
   }
 }

@@ -1,0 +1,470 @@
+/* ─── Blog diagrams: hand-drawn sketches on graph paper ─────────────────────
+   Every colour is a token, so dark and light themes both just work.
+   Strokes = foreground greys; fills/highlights = the blog accent (purple) plus
+   mint (packets / "ok") and orange (warnings / "rebuilt"), cyan for "the other
+   path". Labels: Caveat (hand) + the site mono for code, IDs and numbers. */
+
+.dg {
+  --dg-bg: var(--bg-surface);
+  --dg-ink: var(--fg-primary);
+  --dg-soft: var(--fg-muted);
+  --dg-faint: var(--border-highlight);
+  --dg-hatch-o: 0.62;
+  --dg-dot: color-mix(in srgb, var(--fg-faint) 55%, transparent);
+  --font-hand: 'Caveat Variable', 'Caveat', 'Segoe Print', 'Bradley Hand', cursive;
+  margin: 0;
+}
+
+.dg-wrap {
+  position: relative;
+  margin: 2em 0 2.25em;
+}
+
+[data-theme='light'] .dg {
+  --dg-bg: #fbfbfa;
+  --dg-hatch-o: 0.78;
+  --dg-dot: color-mix(in srgb, var(--fg-faint) 45%, transparent);
+}
+
+.dg-canvas {
+  position: relative;
+  padding: 14px 10px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-l);
+  background-color: var(--dg-bg);
+}
+
+.dg--narrow .dg-canvas {
+  padding: 12px 4px 8px;
+}
+
+/* The stacked layout is drawn for a phone: on a wider pane (e.g. a small
+   tablet) it stays phone-sized and centred instead of growing tall. */
+.dg--narrow .dg-svg,
+.dg--narrow .dg-spacer {
+  max-width: 440px;
+  margin-inline: auto;
+}
+
+/* The motion layer's cursor light (PointerFx [data-spot]) in the blog tone. */
+.dg-canvas {
+  --spot-c: var(--accent-c);
+}
+
+[data-theme='light'] .dg-canvas {
+  border-color: var(--border-main);
+}
+
+.dg-spacer {
+  display: block;
+  width: 100%;
+}
+
+.dg-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Desktop: break out a little wider than the text column (inside the editor padding). */
+@media (min-width: 768px) {
+  .dg-wrap {
+    margin-inline: -24px;
+  }
+}
+@media (min-width: 1200px) {
+  .dg-wrap {
+    margin-inline: -40px;
+  }
+}
+
+.dg-canvas {
+  transition: border-color var(--dur-med) var(--ease-out);
+}
+@media (hover: hover) {
+  .dg-wrap:hover .dg-canvas {
+    border-color: color-mix(in srgb, var(--accent-c) 45%, var(--border-main));
+  }
+  .dg-wrap:hover .dg-replay {
+    opacity: 1;
+  }
+}
+
+/* Redraw: quiet at rest, brighter when the figure is hovered; always visible
+   (no hover-only behaviour), a full 44px target on touch screens. */
+.dg-wrap--motion .dg-cap {
+  padding-right: 44px;
+}
+
+.dg-replay {
+  position: absolute;
+  bottom: -6px;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: max(32px, var(--tap-min));
+  height: max(32px, var(--tap-min));
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-m);
+  background: transparent;
+  color: var(--fg-muted);
+  opacity: 0.55;
+  cursor: pointer;
+  transition: opacity var(--dur-fast), color var(--dur-fast), background-color var(--dur-fast), border-color var(--dur-fast);
+}
+.dg-replay svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dg-replay:focus-visible {
+  opacity: 1;
+}
+.dg-replay:hover {
+  color: var(--accent-c);
+  background: var(--bg-hover);
+  border-color: var(--border-main);
+}
+.dg-replay:focus-visible {
+  outline: 2px solid var(--accent-c);
+  outline-offset: 1px;
+}
+.dg-replay:active svg {
+  transform: rotate(-40deg);
+}
+
+.dg-cap {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  margin: 10px 4px 0;
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--fg-secondary);
+  text-wrap: pretty;
+}
+
+.dg-cap-n {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-c);
+}
+
+/* ─── Strokes, fills, tones ─────────────────────────────────────────────── */
+
+.sk {
+  --sk: var(--dg-ink);
+  --skf: var(--accent-c-hi);
+}
+.sk--ink { --sk: var(--dg-ink); }
+.sk--soft { --sk: var(--dg-soft); }
+.sk--faint { --sk: var(--dg-faint); }
+.sk--c { --sk: var(--accent-c-hi); }
+.sk--p { --sk: var(--accent-primary-hi); }
+.sk--a { --sk: var(--accent-a-hi); }
+.sk--b { --sk: var(--accent-b-hi); }
+.skf--ink { --skf: var(--dg-ink); }
+.skf--soft { --skf: var(--dg-soft); }
+.skf--faint { --skf: var(--dg-faint); }
+.skf--c { --skf: var(--accent-c-hi); }
+.skf--p { --skf: var(--accent-primary-hi); }
+.skf--a { --skf: var(--accent-a-hi); }
+.skf--b { --skf: var(--accent-b-hi); }
+
+.sk-s {
+  fill: none;
+  stroke: var(--sk);
+  stroke-width: var(--sw, 1.6);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sk-h {
+  fill: none;
+  stroke: var(--skf);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  opacity: var(--dg-hatch-o);
+}
+.sk-f {
+  fill: color-mix(in srgb, var(--skf) 16%, var(--dg-bg));
+  stroke: none;
+}
+.sk--dashed .sk-s {
+  stroke-dasharray: 6 6;
+}
+.sk--strong .sk-f {
+  fill: color-mix(in srgb, var(--skf) 40%, var(--dg-bg));
+}
+
+/* ─── Labels ─────────────────────────────────────────────────────────────── */
+
+.sk-t {
+  fill: var(--dg-ink);
+  paint-order: stroke fill;
+  stroke: var(--dg-bg);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.sk-t--hand {
+  font-family: var(--font-hand);
+  font-weight: 560;
+}
+.sk-t--mono {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+.sk-t--bold.sk-t--hand { font-weight: 700; }
+.sk-t--bold.sk-t--mono { font-weight: 700; }
+.sk-t--ink { fill: var(--dg-ink); }
+.sk-t--soft { fill: var(--fg-secondary); }
+.sk-t--faint { fill: var(--fg-muted); }
+.sk-t--c { fill: var(--accent-c); }
+.sk-t--p { fill: var(--accent-primary); }
+.sk-t--a { fill: var(--accent-a); }
+.sk-t--b { fill: var(--accent-b); }
+
+/* ─── Packets ────────────────────────────────────────────────────────────── */
+
+.sk-packet {
+  fill: none;
+  stroke-width: 11;
+  filter: drop-shadow(0 0 calc(5px * var(--glow-k, 1)) currentColor);
+  stroke-linecap: round;
+  stroke-dasharray: 0 2;
+  opacity: 0;
+}
+.sk-packet--p { stroke: var(--accent-primary-hi); color: var(--accent-primary-hi); }
+.sk-packet--a { stroke: var(--accent-a-hi); color: var(--accent-a-hi); }
+.sk-packet--b { stroke: var(--accent-b-hi); color: var(--accent-b-hi); }
+.sk-packet--c { stroke: var(--accent-c-hi); color: var(--accent-c-hi); }
+
+/* ─── Draw-on (only when JS armed it and motion is allowed) ─────────────── */
+
+.dg--armed .sk-s,
+.dg--armed .sk-h {
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+}
+.dg--armed .sk--dashed .sk-s {
+  stroke-dasharray: 6 6;
+  stroke-dashoffset: 0;
+}
+/* Labels are never hidden: a figure caught mid-draw still reads. Only the
+   strokes draw on and the fills fade in. */
+.dg--armed .sk-f,
+.dg--armed .sk--dashed {
+  opacity: 0;
+}
+
+.dg--drawn .sk-s,
+.dg--drawn .sk-h {
+  animation: skDraw 440ms cubic-bezier(0.45, 0.1, 0.25, 1) backwards;
+  animation-delay: calc(var(--o, 0) * 40ms);
+}
+.dg--drawn .sk-h {
+  animation-duration: 520ms;
+  animation-delay: calc(var(--o, 0) * 40ms + 120ms);
+}
+.dg--drawn .sk-f,
+.dg--drawn .sk--dashed {
+  animation: skFade 320ms var(--ease-out) backwards;
+  animation-delay: calc(var(--o, 0) * 40ms + 140ms);
+}
+.dg--drawn .sk--dashed .sk-s {
+  animation: none;
+}
+.dg--drawn .sk-packet {
+  /* delays were authored against the slower draw; the strokes now land ~2x sooner */
+  animation: skPacket var(--pdur, 2.4s) cubic-bezier(0.5, 0, 0.5, 1) calc(var(--pd, 1.2s) * 0.55) 1 both;
+}
+
+@keyframes skDraw {
+  from {
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes skFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes skPacket {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    stroke-dashoffset: -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dg .sk-s,
+  .dg .sk-h,
+  .dg .sk-f,
+  .dg .sk-t,
+  .dg .sk--dashed {
+    animation: none !important;
+  }
+  .dg .sk-packet,
+  .dg-replay {
+    display: none;
+  }
+}
+
+@media print {
+  .dg--armed .sk-s,
+  .dg--armed .sk-h {
+    stroke-dasharray: none;
+  }
+  .dg--armed .sk-f,
+  .dg--armed .sk--dashed {
+    opacity: 1;
+  }
+}
+
+/* Phone: "FIG. n" sits above the caption instead of eating a column. */
+.dg--narrow .dg-cap {
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* ─── Full-screen figure ─────────────────────────────────────────────────── */
+
+.dg-open {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  cursor: zoom-in;
+}
+
+.dg-open:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: -2px;
+}
+
+.dg-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.9);
+}
+
+.dg-modal-inner {
+  position: relative;
+  max-width: calc(100vw - 48px);
+  max-height: 90vh;
+  overflow: auto;
+  padding: 24px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border-main);
+  border-radius: var(--radius-l);
+}
+
+/* The overlay holds the live SVG at its natural size and scales it with a
+   transform, so the drawing is identical to the one on the page. Don't clip:
+   a few labels reach a hair outside the viewBox, and the panel's padding has
+   room for them. */
+.dg-modal-art {
+  position: relative;
+  overflow: visible;
+}
+
+.dg-modal-scale {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: top left;
+}
+
+.dg-modal-scale svg {
+  display: block;
+}
+
+.dg-modal-cap {
+  margin: 14px 0 0;
+  font-size: var(--fs-meta);
+  line-height: 1.6;
+  color: var(--fg-secondary);
+}
+
+.dg-modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 1;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-main);
+  border-radius: 50%;
+  color: var(--fg-secondary);
+  cursor: pointer;
+}
+
+.dg-modal-close:hover {
+  color: var(--fg-pure);
+  border-color: var(--border-highlight, var(--border-main));
+}
+
+.dg-modal-close:focus-visible {
+  outline: 2px solid var(--accent-c);
+  outline-offset: 2px;
+}
+
+/* Phone: trim the overlay and panel gutters so the figure's full width fits. */
+@media (max-width: 600px) {
+  .dg-modal {
+    padding: 8px;
+  }
+  .dg-modal-inner {
+    max-width: calc(100vw - 16px);
+    max-height: calc(100vh - 16px);
+    padding: 10px;
+  }
+}
+
+.dg-modal-close svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}

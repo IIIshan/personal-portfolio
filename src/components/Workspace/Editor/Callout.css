@@ -1,0 +1,127 @@
+/* Obsidian-style callouts (QW13): no box, a 2px left rule and a faint tint. */
+.callout {
+  --c: var(--accent-a);
+  margin: 24px 0;
+  padding: 12px 16px 14px 18px;
+  border-radius: var(--radius-m);
+  border-left: 2px solid var(--c);
+  background: color-mix(in srgb, var(--c) 9%, var(--bg-base));
+}
+
+.callout--abstract { --c: var(--accent-a); }
+.callout--info     { --c: var(--accent-c); }
+.callout--tip      { --c: var(--accent-primary); }
+.callout--example  { --c: var(--accent-b); }
+.callout--note     { --c: var(--accent-a); }
+.callout--warning  { --c: var(--accent-b); }
+.callout--quote    { --c: var(--fg-secondary); }
+
+.callout-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+  color: var(--c);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.callout-body > p {
+  margin: 0;
+  font-size: var(--fs-callout);
+  line-height: 1.625;
+  color: var(--fg-primary);
+}
+
+.callout-body > p + p {
+  margin-top: 0.8em;
+}
+
+/* Callouts that open a post sit tight together */
+.callout + .callout {
+  margin-top: -12px;
+}
+
+/* ─── Foldable (NH2): the title is the toggle; the body animates its height
+   with grid rows 1fr ↔ 0fr (no measuring). */
+button.callout-title {
+  position: relative;
+  width: 100%;
+  margin-bottom: 0;
+  text-align: left;
+  cursor: pointer;
+  border-radius: var(--radius-s);
+}
+
+/* The whole title row (plus the callout's padding) is the touch target */
+button.callout-title::before {
+  content: '';
+  position: absolute;
+  inset: -12px -16px -6px -18px;
+}
+
+button.callout-title:focus-visible {
+  outline-offset: 4px;
+}
+
+.callout-chev {
+  margin-left: auto;
+  color: color-mix(in srgb, var(--c) 70%, var(--fg-muted));
+  transition: rotate 200ms var(--ease-out), opacity var(--dur-fast) ease;
+  opacity: 0.6;
+}
+
+@media (hover: hover) {
+  button.callout-title:hover .callout-chev {
+    opacity: 1;
+  }
+}
+
+.callout.is-folded .callout-chev {
+  rotate: -90deg;
+  opacity: 1;
+}
+
+.callout-fold {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 200ms var(--ease-out);
+}
+
+.callout-fold > .callout-body {
+  min-height: 0;
+  overflow: hidden;
+  padding-top: 4px;
+  transition: opacity 200ms ease;
+}
+
+.callout.is-folded .callout-fold {
+  grid-template-rows: 0fr;
+}
+
+.callout.is-folded .callout-fold > .callout-body {
+  opacity: 0;
+}
+
+.callout--foldable.is-folded {
+  padding-bottom: 12px;
+}
+
+@media (pointer: coarse) {
+  button.callout-title {
+    min-height: 24px;
+  }
+}
+
+@media (max-width: 767px) {
+  .callout--foldable.is-folded {
+    padding-bottom: 10px;
+  }
+  .callout {
+    padding: 10px 14px 12px 14px;
+  }
+}

@@ -1,58 +1,85 @@
-#statusbar {
-  height: 30px;
+.statusbar {
+  /* A real footer row: never shrinks, never overlaps the editor, always
+     exactly one --status-h tall (the border is inside that height). */
+  flex: 0 0 var(--status-h);
+  height: var(--status-h);
+  min-height: var(--status-h);
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  padding: 0 12px;
   background: var(--bg-surface);
   border-top: 1px solid var(--border-main);
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  line-height: 1;
+  color: var(--fg-muted);
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.sb-group {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 0 16px;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  color: var(--fg-muted);
-  z-index: 10;
-  flex-shrink: 0;
+  gap: 2px;
+  min-width: 0;
 }
 
-.status-left,
-.status-right {
-  display: flex;
-  gap: 16px;
+.sb-right {
+  justify-content: flex-end;
 }
 
-.status-item {
-  display: flex;
+/* Plain status-bar text, not a row of pills. Hover is a quiet colour shift. */
+.sb-item {
+  display: inline-flex;
   align-items: center;
   gap: 6px;
+  height: 20px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--fg-muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  line-height: 1;
 }
 
-.status-icon {
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  background: var(--fg-muted);
-  border-radius: 50%;
+.sb-item .ic {
+  opacity: 0.75;
 }
 
-.status-icon.online {
-  background: var(--accent-primary);
-  box-shadow: 0 0 8px rgba(0, 255, 159, 0.5);
+.sb-btn {
+  cursor: pointer;
+  transition: color var(--dur-fast) ease;
 }
 
-/* ─── Mobile responsive ──────────────────────────────────────────────────── */
-@media (max-width: 767px) {
-  #statusbar {
-    padding: 0 8px;
-    font-size: 9px;
+@media (hover: hover) {
+  .sb-btn:hover {
+    color: var(--fg-pure);
   }
+  .sb-cmdk:hover kbd {
+    color: var(--fg-pure);
+    border-color: var(--border-highlight);
+  }
+}
 
-  .status-left,
-  .status-right {
-    gap: 8px;
-  }
+.sb-cmdk kbd {
+  min-height: 16px;
+  padding: 0 5px;
+  border-bottom-width: 1px;
+}
 
-  .status-item {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+@media (max-width: 900px) {
+  .sb-drop-sm {
+    display: none;
   }
+}
+
+/* The full-bleed graph canvas owns its bottom-right corner (zoom controls) and
+   already prints its node/link counts: the footer steps aside there. */
+.workspace:has(.editor-scroll--wide) .statusbar {
+  display: none;
 }

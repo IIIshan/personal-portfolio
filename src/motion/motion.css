@@ -1,0 +1,476 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   MOTION LAYER — transitions, cursor responses and small quirks (DESIGN.md §9).
+   Only transform / opacity / custom properties animate. Every effect here is
+   either decorative or has a touch equivalent; prefers-reduced-motion turns
+   all of it off (index.css zeroes durations; JS effects check the query).
+   ───────────────────────────────────────────────────────────────────────────── */
+
+:root {
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  /* Spotlight strength per theme (light rooms need less) */
+  --spot-k: 13%;
+  --ring-k: 70%;
+}
+
+[data-theme='light'] {
+  --spot-k: 7%;
+  --ring-k: 55%;
+}
+
+/* ─── 1. Note transitions (HI5) — View Transitions API ─────────────────────
+   Only the editor pane animates; tabs, sidebar and panels swap in place. */
+
+.editor-scroll {
+  view-transition-name: editor;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-group(editor) {
+  animation-duration: 0s;
+}
+
+/* Sequential, not a cross-fade: two notes never read on top of each other. */
+::view-transition-old(editor) {
+  animation: vtOut 100ms var(--ease-in) both;
+}
+
+::view-transition-new(editor) {
+  animation: vtIn 220ms var(--ease-out) 90ms both;
+}
+
+@keyframes vtOut {
+  to {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes vtIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* The view transition already animates the pane: no second enter animation. */
+.vt-running .editor-inner {
+  animation: none;
+}
+
+/* ─── 2. Cursor spotlight (cards, callouts, code, link cards, quote) ───────
+   A soft light follows the mouse inside the block (PointerFx sets --mx/--my).
+   Cards also get a border light: the same gradient masked to a 1px ring.
+   Painted under the text (isolation + z-index:-1 sits above the background). */
+
+@media (hover: hover) and (pointer: fine) {
+  .callout,
+  .md-link-card,
+  .quote,
+  .note-card {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .callout::after,
+  .quote::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(
+      320px circle at var(--mx, 50%) var(--my, 50%),
+      color-mix(in srgb, var(--spot-c, var(--tone, var(--accent-a))) var(--spot-k), transparent),
+      transparent 70%
+    );
+    opacity: 0;
+    transition: opacity 260ms ease;
+  }
+
+  .callout { --spot-c: var(--c); }
+  .quote { --spot-c: var(--accent-b); }
+
+  .note-card::after,
+  .md-link-card::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    padding: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(
+      200px circle at var(--mx, 50%) var(--my, 50%),
+      color-mix(in srgb, var(--spot-c, var(--tone, var(--accent-a))) var(--ring-k), transparent),
+      transparent 75%
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    opacity: 0;
+    transition: opacity 260ms ease;
+  }
+
+  .md-link-card { --spot-c: var(--accent-a); }
+
+  :is(.callout, .quote, .note-card, .md-link-card):hover::after {
+    opacity: 1;
+  }
+
+  /* With the ring doing the light, the card border itself only warms slightly. */
+  .note-card:hover {
+    border-color: color-mix(in srgb, var(--tone) 28%, var(--border-main));
+  }
+  .md-link-card:hover {
+    border-color: color-mix(in srgb, var(--accent-a) 30%, var(--border-main));
+  }
+}
+
+/* ─── 3. Magnetic controls (PointerFx sets `translate`) ─────────────────── */
+
+.btn,
+.contact-chip,
+.contact-icon,
+.empty-action {
+  transition: border-color var(--dur-fast) ease, color var(--dur-fast) ease,
+    background-color var(--dur-fast) ease, translate 240ms var(--ease-out), scale 120ms ease;
+}
+
+/* Press feedback everywhere (mouse and touch): a 2% squeeze. */
+.btn:active,
+.contact-chip:active,
+.contact-icon:active,
+.empty-action:active,
+.icon-btn:active,
+.code-copy:active,
+.quote-next:active,
+.props-more:active,
+.tab-button:active {
+  scale: 0.97;
+}
+
+.icon-btn {
+  transition: color var(--dur-fast) ease, background-color var(--dur-fast) ease, scale 120ms ease;
+}
+
+/* ─── 4. File tree: hover nudge, press, active marker ───────────────────── */
+
+.tree-icon {
+  transition: translate 180ms var(--ease-out), opacity var(--dur-fast) ease;
+}
+
+@media (hover: hover) {
+  .tree-item:hover .tree-icon {
+    translate: 2px 0;
+    opacity: 1;
+  }
+}
+
+.tree-item {
+  transition: color var(--dur-fast) ease, background-color var(--dur-fast) ease, scale 120ms ease;
+}
+
+.tree-item:active {
+  scale: 0.985;
+}
+
+/* The active marker grows from its centre when a note opens. */
+.tree-item.is-active::before,
+.tree-folder-row.is-active .tree-item::before {
+  animation: markerIn 260ms var(--ease-spring) both;
+}
+
+@keyframes markerIn {
+  from {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+}
+
+/* Folder children unfold */
+.tree-children,
+.pane-list {
+  animation: unfold 200ms var(--ease-out) both;
+}
+
+@keyframes unfold {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* ─── 5. Toasts ─────────────────────────────────────────────────────────── */
+
+.toaster {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--status-h) + 16px);
+  z-index: var(--z-palette);
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+.app--mobile ~ .toaster,
+.toaster--mobile {
+  bottom: calc(52px + 16px + env(safe-area-inset-bottom));
+}
+
+.toast {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px 0 10px;
+  border-radius: 999px;
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-pop);
+  color: var(--fg-pure);
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  white-space: nowrap;
+  animation: toastIn 260ms var(--ease-spring) both;
+}
+
+.toast .ic {
+  color: var(--accent-primary);
+}
+
+.toast.is-leaving {
+  animation: toastOut 180ms var(--ease-in) both;
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+}
+
+@keyframes toastOut {
+  to {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+}
+
+/* ─── 6. First-visit ⌘K hint pulse ──────────────────────────────────────── */
+
+.hint-pulse {
+  position: relative;
+}
+
+.hint-pulse::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  border: 1px solid var(--accent-primary-hi);
+  pointer-events: none;
+  opacity: 0;
+  animation: hintPulse 1.4s var(--ease-out) 2;
+}
+
+/* Phone bar: a soft expanding ring round the search glyph, not a square frame. */
+.mobile-btn.hint-pulse::before {
+  inset: 4px;
+  border-radius: 999px;
+  border: 2px solid color-mix(in srgb, var(--accent-primary-hi) 60%, transparent);
+}
+
+@keyframes hintPulse {
+  0% {
+    opacity: 1;
+    transform: scale(0.9);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+
+/* ─── 7. Reading progress + back to top ─────────────────────────────────── */
+
+.read-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: var(--z-sticky);
+  height: 2px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.read-progress.is-on {
+  opacity: 1;
+}
+
+.read-progress-bar {
+  height: 100%;
+  background: var(--tone-hi, var(--tone));
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  box-shadow: 0 0 calc(8px * var(--glow-k)) color-mix(in srgb, var(--tone-hi, var(--tone)) 60%, transparent);
+  will-change: transform;
+}
+
+.to-top {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  z-index: var(--z-sticky);
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-pop);
+  color: var(--fg-secondary);
+  opacity: 0;
+  translate: 0 8px;
+  pointer-events: none;
+  transition: opacity 200ms ease, translate 260ms var(--ease-spring), color var(--dur-fast) ease, scale 120ms ease;
+}
+
+.to-top.is-on {
+  opacity: 1;
+  translate: 0 0;
+  pointer-events: auto;
+}
+
+.to-top:active {
+  scale: 0.94;
+}
+
+/* The progress ring around the arrow */
+.to-top-ring {
+  position: absolute;
+  inset: 0;
+  rotate: -90deg;
+  pointer-events: none;
+}
+
+.to-top-ring circle {
+  fill: none;
+  stroke-width: 2;
+}
+
+.to-top-track {
+  stroke: var(--border-main);
+}
+
+.to-top-fill {
+  stroke: var(--tone-hi, var(--tone));
+  stroke-linecap: round;
+}
+
+@media (hover: hover) {
+  .to-top:hover {
+    color: var(--fg-pure);
+  }
+}
+
+@media (pointer: coarse) {
+  .to-top {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* Desktop: clear the floating status bar */
+.app--desktop .to-top {
+  bottom: calc(26px + 16px);
+}
+
+@media (max-width: 767px) {
+  .to-top {
+    right: 14px;
+    bottom: 14px;
+  }
+}
+
+/* ─── 8. Section folds (callouts + headings, NH2) ───────────────────────── */
+
+[data-fold-hidden] {
+  display: none !important;
+}
+
+.fold-reveal {
+  animation: foldReveal 220ms var(--ease-out) both;
+}
+
+@keyframes foldReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* ─── 9. Keyboard-shortcut hints ────────────────────────────────────────── */
+
+.kbd-seq {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+/* Touch screens have no keyboard: chord hints step aside. */
+@media (hover: none) and (pointer: coarse) {
+  .kbd-seq,
+  .cp-kbd {
+    display: none !important;
+  }
+}
+
+.motion-chrome {
+  display: contents;
+}
+
+/* Hidden "to top" leaves the tab order too (visibility flips after the fade). */
+.to-top {
+  visibility: hidden;
+  transition: opacity 200ms ease, translate 260ms var(--ease-spring), color var(--dur-fast) ease, scale 120ms ease,
+    visibility 0s linear 260ms;
+}
+
+.to-top.is-on {
+  visibility: visible;
+  transition: opacity 200ms ease, translate 260ms var(--ease-spring), color var(--dur-fast) ease, scale 120ms ease,
+    visibility 0s;
+}
+
+.app--desktop .read-progress {
+  top: calc(var(--viewheader-h) - 1px);
+}
+
+/* Theme toggle: the sun/moon turns over when the lights change */
+.theme-icon {
+  display: inline-flex;
+  animation: themeFlip 420ms var(--ease-spring) both;
+}
+
+@keyframes themeFlip {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.6);
+  }
+}
+
+/* The whole room cross-fades when the theme changes (one-off class from useTheme). */
+.theme-fading,
+.theme-fading *,
+.theme-fading *::before,
+.theme-fading *::after {
+  transition: background-color 260ms ease, border-color 260ms ease, color 200ms ease, fill 260ms ease, stroke 260ms ease !important;
+}

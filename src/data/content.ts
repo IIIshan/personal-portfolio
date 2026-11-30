@@ -3,12 +3,12 @@
 // Edit this file to update anything on the portfolio — no touching components.
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const VAULT_TITLE = "ISHAN'S_ARCHIVE"
+export const VAULT_TITLE = 'Ishan Rana'
 
 export const FRONTMATTER = [
   { key: 'role',     value: 'DevOps Engineer' },
   { key: 'focus',    value: 'Cloud Infrastructure / DevOps' },
-  { key: 'uptime',   value: '1+ Year Experience' },
+  { key: 'uptime',   value: '3+ years' },
   { key: 'location', value: 'Bengaluru // UTC+5:30' },
 ]
 
@@ -59,6 +59,7 @@ export const WORK: WorkEntry[] = [
 // ─── Projects ─────────────────────────────────────────────────────────────────
 
 export interface ProjectEntry {
+  file: string
   meta: string
   status: string
   title: string
@@ -68,6 +69,7 @@ export interface ProjectEntry {
 
 export const PROJECTS: ProjectEntry[] = [
   {
+    file: 'ci_pipeline.md',
     meta: 'GitHub: /ci-pipeline-accelerator',
     status: 'v2.1.0',
     title: 'CI Pipeline Accelerator',
@@ -77,6 +79,7 @@ export const PROJECTS: ProjectEntry[] = [
       'using intelligent caching, matrix parallelism, and Docker layer optimization.',
   },
   {
+    file: 'k8s_monitor.md',
     meta: 'GitHub: /k8s-cluster-monitor',
     status: 'In Progress',
     title: 'K8s Cluster Monitor',
@@ -86,6 +89,7 @@ export const PROJECTS: ProjectEntry[] = [
       'Provides out-of-the-box dashboards for node health, pod lifecycle, and network throughput.',
   },
   {
+    file: 'iac_modules.md',
     meta: 'OSS / Terraform Registry',
     status: 'v1.4.0',
     title: 'IaC Module Library',
@@ -109,6 +113,8 @@ export type BlogBlock =
   | { type: 'blockquote'; text: string }
   | { type: 'callout'; label: string; text: string }
   | { type: 'hr' }
+  /** Hand-drawn explanatory sketch; `id` is a key in src/diagrams/registry.ts. */
+  | { type: 'diagram'; id: string; caption: string }
 
 export interface BlogEntry {
   file: string
@@ -129,7 +135,7 @@ export const BLOG: BlogEntry[] = [
     displayTitle: 'Docker Deep Dive',
     description: 'From Dockerfile to production — layers, networking internals, Compose, multi-stage builds, and the kernel primitives that make it all work.',
     date: '2025-12-01',
-    readingTime: '18 min',
+    readingTime: '11 min',
     tags: ['docker', 'containers', 'networking', 'linux'],
     body: [
       // ── TL;DR ──────────────────────────────────────────────────────────────
@@ -143,6 +149,7 @@ export const BLOG: BlogEntry[] = [
       { type: 'p', text: 'Docker packages your application and its dependencies into a standardized unit called a container. Unlike VMs, containers share the host kernel — there is no guest OS overhead. A container starts in milliseconds, not minutes.' },
       { type: 'p', text: 'Why this matters practically: you get identical behavior from your laptop to staging to production. "Works on my machine" stops being a sentence anyone has to say. CI pipelines become reproducible by default. And because containers are ephemeral, you can destroy and recreate them without ceremony.' },
       { type: 'p', text: 'Under the hood, Docker relies on two Linux kernel features: namespaces (which isolate what a process can see — its own PID tree, network stack, filesystem mount points, users) and cgroups (which limit what a process can use — CPU, memory, I/O). That is the entire magic. Everything else is tooling on top.' },
+      { type: 'diagram', id: 'docker-vm-vs-container', caption: 'VMs vs containers: a container is a process on the host’s kernel — namespaces fence what it can see, cgroups limit what it can use.' },
 
       // ── Section 2: Dockerfiles — The Blueprint ──────────────────────────────
       { type: 'h2', text: '2. Dockerfiles — The Blueprint' },
@@ -160,11 +167,13 @@ export const BLOG: BlogEntry[] = [
       { type: 'p', text: 'A concrete example — a Python Flask application:' },
       { type: 'code', lang: 'dockerfile', code: 'FROM python:3.10\nWORKDIR /app\nCOPY . .\nRUN pip install -r requirements.txt\nENTRYPOINT ["python"]\nCMD ["run.py"]' },
       { type: 'p', text: 'When you run docker build -t flask_app . Docker processes each instruction top-to-bottom, creating a layer at each step. The final image is a stack of read-only layers. When a container runs from this image, Docker adds a thin writable layer on top — this is where runtime file changes go.' },
+      { type: 'diagram', id: 'docker-image-layers', caption: 'The Flask image as a stack: one read-only layer per instruction, plus a thin writable layer when a container runs.' },
 
       { type: 'h3', text: '2.2 The Layer Cache' },
       { type: 'p', text: 'Docker caches each layer by its instruction + input hash. If nothing changed, Docker reuses the cached layer. This is why instruction order matters: put things that change infrequently (like FROM and RUN pip install) at the top, and things that change often (like COPY . .) near the bottom. A single changed layer invalidates everything below it.' },
       { type: 'code', lang: 'dockerfile', code: '# Good: dependencies cached separately from source code\nFROM python:3.10\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install -r requirements.txt\nCOPY . .\nCMD ["python", "run.py"]' },
       { type: 'p', text: 'In this version, changing your application source code does NOT re-run pip install. The dependency layer stays cached. This alone can cut build times from minutes to seconds.' },
+      { type: 'diagram', id: 'docker-layer-cache', caption: 'Edit the source and rebuild: every layer after the first changed one is rebuilt — so copy requirements.txt and install first.' },
 
       // ── Section 3: Essential Docker Commands ────────────────────────────────
       { type: 'h2', text: '3. Essential Docker Commands' },
@@ -194,10 +203,12 @@ export const BLOG: BlogEntry[] = [
       { type: 'p', text: 'Each container is connected to docker0 via a veth pair — a virtual Ethernet cable with two ends. One end appears inside the container as eth0 (the container thinks it has a real network interface). The other end appears on the host as vethXXXXXX and plugs into the docker0 bridge.' },
       { type: 'code', lang: 'text', code: '[Container eth0] <——veth pair——> [vethXXX on host] <——> [docker0 bridge]' },
       { type: 'p', text: 'This is how container-to-container communication works on the same host: packets go from Container A\'s eth0 → through the veth pair → into docker0 → out through another veth pair → into Container B\'s eth0. The bridge handles the switching.' },
+      { type: 'diagram', id: 'docker-bridge-veth', caption: 'The default bridge: each container’s eth0 is one end of a veth pair whose other end plugs into docker0.' },
 
       { type: 'h3', text: '4.3 Port Mapping and NAT' },
       { type: 'p', text: 'When you run docker run -p 80:80 httpd, Docker creates an iptables NAT rule that forwards traffic from host port 80 to the container\'s IP on port 80. The full packet flow for an external request:' },
       { type: 'code', lang: 'text', code: 'Client request\n  → Host eth0 (port 80)\n  → iptables DNAT rule\n  → docker0 bridge (172.17.0.1)\n  → vethXXX\n  → Container eth0 (172.17.0.2:80)\n\nResponse follows the reverse path.' },
+      { type: 'diagram', id: 'docker-port-mapping', caption: 'docker run -p 80:80: an iptables DNAT rule forwards host port 80 to the container’s IP; the response retraces the path.' },
       { type: 'p', text: 'This is why on Linux you can curl both the host IP and the container IP directly — they are on the same kernel network stack. On macOS and Windows, Docker runs inside a Linux VM (via HyperKit or WSL2), so docker0 and 172.17.0.x exist only inside that VM. You can only reach containers via localhost port mappings.' },
 
       { type: 'h3', text: '4.4 Custom Bridge Networks and DNS' },
@@ -205,6 +216,7 @@ export const BLOG: BlogEntry[] = [
       { type: 'code', lang: 'bash', code: '# Create a custom bridge network\ndocker network create backend --subnet 10.0.0.0/24\n\n# Run containers on the custom network\ndocker run -d --name api --network backend my-api\ndocker run -d --name db --network backend mysql' },
       { type: 'p', text: 'Now the api container can reach the database at db:3306 by name — no hardcoded IPs. Docker achieves this with an embedded DNS server at 127.0.0.11 inside each container on custom networks. When a container does a DNS lookup, it hits this embedded server which resolves service names to container IPs.' },
       { type: 'code', lang: 'bash', code: '# Inside a container on a custom network:\nnslookup db\n# Server:    127.0.0.11\n# Address:   127.0.0.11#53\n# Name:      db\n# Address:   10.0.0.3' },
+      { type: 'diagram', id: 'docker-custom-dns', caption: 'On a custom network, the embedded DNS server at 127.0.0.11 turns the name db into 10.0.0.3.' },
       { type: 'callout', label: 'Key insight', text: 'Containers on different custom networks cannot communicate with each other by default — network namespaces enforce this isolation. To bridge two networks, you can connect a container to both networks (docker network connect), effectively making it a gateway. But for most applications, Compose handles all of this automatically.' },
 
       { type: 'hr' },
@@ -220,6 +232,7 @@ export const BLOG: BlogEntry[] = [
       { type: 'h3', text: '5.2 Bind Mounts' },
       { type: 'code', lang: 'bash', code: '# Bind mount a host directory into the container\ndocker run -d --name db \\\n  -v /home/deploy/data/mysql:/var/lib/mysql \\\n  mysql' },
       { type: 'p', text: 'Bind mounts map a specific host directory into the container. You control exactly where data lives on the host. This is useful for development (mount your source code into the container for live reloading) but introduces host-path dependencies that can break portability.' },
+      { type: 'diagram', id: 'docker-volumes', caption: 'docker rm deletes the writable layer. A named volume (Docker-managed) or a bind mount (a host path you choose) keeps the data outside it.' },
 
       { type: 'hr' },
 
@@ -257,6 +270,7 @@ export const BLOG: BlogEntry[] = [
       { type: 'p', text: 'The build stage has Node.js, npm, node_modules, TypeScript compiler — easily 500MB+. The final image has only Caddy (~40MB) and the compiled static files. Total production image: ~50MB instead of ~700MB.' },
 
       { type: 'callout', label: 'Real numbers', text: 'This portfolio site uses exactly this pattern. The build stage (node:20-alpine + dependencies + Vite build) is ~600MB. The production image (caddy:2-alpine + static files) is ~55MB. That is a 91% reduction.' },
+      { type: 'diagram', id: 'docker-multistage', caption: 'This site’s own numbers from the callout above: a ~600 MB build stage ships a ~55 MB image. Bars drawn to scale.' },
 
       { type: 'hr' },
 
@@ -298,7 +312,7 @@ export const BLOG: BlogEntry[] = [
     displayTitle: 'Linux Internals: Inodes',
     description: 'How Linux tracks every file — inode structure, path resolution, direct/indirect pointers, inode exhaustion, and how Git and CDNs avoid it.',
     date: '2025-12-08',
-    readingTime: '12 min',
+    readingTime: '9 min',
     tags: ['linux', 'filesystem', 'internals'],
     body: [
       // ── TL;DR ──────────────────────────────────────────────────────────────
@@ -316,6 +330,7 @@ export const BLOG: BlogEntry[] = [
         'The file data — the actual content (bytes), stored in data blocks on disk.',
       ] },
       { type: 'p', text: 'The filename is NOT part of the inode. The data is NOT part of the inode. The inode is the bridge between the two — it is how the kernel goes from "the user wants /etc/passwd" to "read blocks 48291 through 48293 from disk."' },
+      { type: 'diagram', id: 'inode-three-things', caption: 'Three separate things: the name lives in a directory entry, the metadata in the inode, the bytes in data blocks.' },
 
       { type: 'h3', text: '1.1 What an Inode Stores' },
       { type: 'ul', items: [
@@ -343,6 +358,7 @@ export const BLOG: BlogEntry[] = [
         'Data blocks — the actual storage units where file content lives. A typical block size is 4096 bytes (4 KB).',
       ] },
       { type: 'p', text: 'The number of inodes is fixed at filesystem creation time (mkfs). The ratio of inodes to data blocks depends on expected usage. This is important — it means you can run out of inodes while having plenty of free disk space.' },
+      { type: 'diagram', id: 'inode-disk-layout', caption: 'A typical ext4 layout (not to scale). The size of the inode table is decided once, at mkfs.' },
 
       { type: 'hr' },
 
@@ -358,6 +374,7 @@ export const BLOG: BlogEntry[] = [
         'Inode 393280 gives us: file size, permissions, and most importantly, pointers to the data blocks where the file content is stored.',
         'Read those data blocks. Return content to cat. Done.',
       ] },
+      { type: 'diagram', id: 'inode-path-walk', caption: 'Resolving /home/user/document.txt: read an inode, scan its directory data for the next name, repeat.' },
       { type: 'p', text: 'Every step involves reading an inode and then reading the data blocks it points to. A deeply nested path requires more disk reads — this is one reason why extremely deep directory structures are slower to traverse. In practice, the kernel\'s dentry cache (dcache) caches directory lookups, so hot paths are fast.' },
 
       { type: 'hr' },
@@ -378,6 +395,7 @@ export const BLOG: BlogEntry[] = [
 
       { type: 'h3', text: '4.4 Triple Indirect Pointer' },
       { type: 'p', text: 'The 15th pointer adds another level of indirection: 1024 × 1024 × 1024 × 4 KB = 4 TB. This is the theoretical maximum file size from the pointer structure alone (actual limits depend on the filesystem implementation and kernel).' },
+      { type: 'diagram', id: 'inode-pointers', caption: 'The classic pointer tree with 4 KB blocks and 1024 pointers per block: each level of indirection multiplies the reach by 1024.' },
 
       { type: 'callout', label: 'Note', text: 'Modern ext4 uses a more efficient "extents" system instead of the traditional indirect pointer tree. An extent records a contiguous range of blocks as (start_block, length) rather than individual pointers. This dramatically reduces metadata overhead for large files. The indirect pointer scheme described here is the classic Unix design and still the right mental model for understanding how filesystems scale.' },
 
@@ -399,6 +417,7 @@ export const BLOG: BlogEntry[] = [
 
       { type: 'h3', text: '5.2 Detection' },
       { type: 'code', lang: 'bash', code: '# Check inode usage per filesystem\ndf -i\n# Filesystem      Inodes   IUsed    IFree  IUse%  Mounted on\n# /dev/sda1      6553600  6553600       0   100%  /\n\n# Find directories with the most files\nfind / -xdev -printf \'%h\\n\' | sort | uniq -c | sort -rh | head -n 20' },
+      { type: 'diagram', id: 'inode-exhaustion', caption: 'The df -i output above, drawn: every inode is used, so no new file can be created — even with 100 GB of blocks free.' },
 
       { type: 'h3', text: '5.3 Resolution' },
       { type: 'ol', items: [
@@ -417,6 +436,7 @@ export const BLOG: BlogEntry[] = [
       { type: 'h3', text: '6.1 Git\'s Object Storage' },
       { type: 'p', text: 'Git stores every object (commits, trees, blobs) in .git/objects/. Each object is identified by its SHA-1 hash — a 40-character hex string. Git uses a two-level directory structure: the first 2 characters become the directory name, the remaining 38 become the filename.' },
       { type: 'code', lang: 'bash', code: '# Object with hash 8d4ae0101c238b939f1c7d6118d042c1613917d5\n# is stored at:\n.git/objects/8d/4ae0101c238b939f1c7d6118d042c1613917d5\n\n# This creates 256 possible directories (00 through ff)\nls .git/objects/\n# 00  01  02 ... 8d ... fd  fe  ff  info  pack' },
+      { type: 'diagram', id: 'inode-git-fanout', caption: 'Git’s fan-out: the first two hex characters pick one of 256 directories, the remaining 38 name the file.' },
       { type: 'p', text: 'Why this works: instead of millions of files in one directory (which would make directory lookups O(n) on many filesystems and risk inode exhaustion in the directory\'s own data blocks), files are spread across 256 subdirectories. Each subdirectory stays manageably small. Lookups are fast because you go directly to the right subdirectory using the first two characters of the hash.' },
       { type: 'p', text: 'For repositories with very many objects, Git also packs objects into .pack files — combining thousands of loose objects into a single file with an index. This further reduces inode usage.' },
 
@@ -437,6 +457,7 @@ export const BLOG: BlogEntry[] = [
         'The number of inodes you need depends entirely on your workload. A mail server needs many more inodes per GB than a video streaming server.',
         'Checking inode usage (df -i) should be part of your monitoring stack. Inode exhaustion is a silent killer — most dashboards only track disk space.',
       ] },
+      { type: 'diagram', id: 'inode-links', caption: 'Hard links are extra names for one inode; a symlink is an inode of its own whose data is a path.' },
 
       { type: 'hr' },
 

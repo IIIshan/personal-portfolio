@@ -1,0 +1,148 @@
+.code-block {
+  margin: 24px 0;
+  border: 1px solid var(--border-main);
+  border-radius: var(--radius-m);
+  background: var(--bg-code);
+  overflow: hidden;
+  max-width: 100%;
+}
+
+.code-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 36px;
+  padding: 0 4px 0 14px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-code-bar);
+}
+
+.code-lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  font-weight: 500;
+  color: var(--fg-muted);
+  letter-spacing: 0.04em;
+}
+
+.code-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tone-hi, var(--tone, var(--accent-c-hi)));
+  opacity: 0.8;
+}
+
+.code-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--radius-s);
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  color: var(--fg-muted);
+  transition: color var(--dur-fast) ease, background-color var(--dur-fast) ease;
+}
+
+@media (hover: hover) {
+  .code-copy:hover {
+    color: var(--fg-pure);
+    background: var(--bg-hover);
+  }
+}
+
+.code-copy.is-copied {
+  color: var(--accent-primary);
+}
+
+/* Overflow cue: a fade on the right edge while more code is off-screen */
+.code-body {
+  position: relative;
+}
+
+.code-body::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 40px;
+  background: linear-gradient(90deg, transparent, var(--bg-code));
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-fast) ease;
+}
+
+.code-body.has-more::after {
+  opacity: 1;
+}
+
+.code-pre {
+  margin: 0;
+  padding: 14px 16px 16px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: var(--fs-code);
+  line-height: 1.6;
+  /* shell operators (->, =>, !=) stay literal */
+  font-variant-ligatures: none;
+  color: var(--fg-primary);
+  tab-size: 2;
+}
+
+.code-pre:focus-visible {
+  outline-offset: -2px;
+}
+
+.code-pre code {
+  font: inherit;
+  white-space: pre;
+}
+
+@media (pointer: coarse) {
+  .code-bar {
+    height: 46px;
+  }
+  .code-copy {
+    height: 44px;
+    padding: 0 14px;
+  }
+}
+
+@media (max-width: 767px) {
+  .code-block {
+    margin: 22px 0;
+  }
+  .code-pre {
+    padding: 12px 14px 14px;
+  }
+}
+
+/* ─── Syntax tokens — one hue (QW3) ────────────────────────────────────────
+   Weight and grey steps carry the structure; only strings take the note's
+   section tone, so a Docker post reads purple and the four accents keep
+   meaning "section". */
+.tok-comment { color: var(--fg-muted); }
+.tok-string  { color: color-mix(in srgb, var(--tone, var(--accent-c)) 90%, var(--fg-pure)); }
+.tok-keyword { color: var(--fg-pure); font-weight: 600; }
+.tok-key     { color: var(--fg-secondary); }
+.tok-number  { color: var(--fg-primary); }
+.tok-flag    { color: var(--fg-secondary); }
+
+/* Copied: the check pops in */
+.code-copy.is-copied .ic {
+  animation: copyPop 320ms var(--ease-spring, ease-out) both;
+}
+
+@keyframes copyPop {
+  from {
+    transform: scale(0.4) rotate(-20deg);
+    opacity: 0;
+  }
+}

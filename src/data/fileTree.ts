@@ -1,76 +1,55 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // SIDEBAR FILE TREE STRUCTURE.
-// Add, remove or rename files here — the sidebar updates automatically.
+// Folder children are derived from PROJECTS / BLOG in content.ts, so adding an
+// entry there adds a note to the tree, the router, the graph and the switcher.
+// Folders have their own URL: clicking a folder label opens its folder note.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import { PROJECTS, BLOG } from './content'
+
+export type TreeIcon = 'user' | 'layers' | 'folder' | 'project' | 'post'
+
 export interface FileNode {
-  id: string           // unique key — matches FILE_VIEW_MAP keys
-  label: string        // display name in sidebar
-  path?: string        // URL path for React Router (leaf nodes only)
+  id: string            // note id (file name without .md, or the folder name)
+  label: string         // display name in the sidebar and tabs
+  path: string          // URL — folders point at their folder note
   isFolder?: boolean
   defaultOpen?: boolean
-  iconName?: string    // icon key — resolved in Sidebar.tsx
+  icon: TreeIcon
   children?: FileNode[]
 }
 
+const stripMd = (file: string) => file.replace(/\.md$/i, '')
+
 export const FILE_TREE: FileNode[] = [
+  { id: 'profile',    label: 'profile.md',    path: '/',      icon: 'user'   },
+  { id: 'tech_stack', label: 'tech_stack.md', path: '/stack', icon: 'layers' },
   {
-    id: 'root',
-    label: 'root',
+    id: 'projects',
+    label: 'projects',
+    path: '/projects',
     isFolder: true,
     defaultOpen: true,
-    iconName: 'archive',
-    children: [
-      { id: 'profile.md',    label: 'profile.md',    path: '/',      iconName: 'user'     },
-      { id: 'tech_stack.md', label: 'tech_stack.md', path: '/stack', iconName: 'layers'   },
-      {
-        id: 'projects',
-        label: 'projects',
-        isFolder: true,
-        defaultOpen: false,
-        iconName: 'tools',
-        children: [
-          { id: 'ci_pipeline.md', label: 'ci_pipeline.md', path: '/projects/ci_pipeline', iconName: 'terminal' },
-          { id: 'k8s_monitor.md', label: 'k8s_monitor.md', path: '/projects/k8s_monitor', iconName: 'terminal' },
-          { id: 'iac_modules.md', label: 'iac_modules.md', path: '/projects/iac_modules', iconName: 'terminal' },
-        ],
-      },
-      {
-        id: 'blog',
-        label: 'blog',
-        isFolder: true,
-        defaultOpen: false,
-        iconName: 'pen',
-        children: [
-          { id: 'docker_deep_dive.md',      label: 'docker_deep_dive.md',      path: '/blog/docker_deep_dive',      iconName: 'filetext' },
-          { id: 'linux_inodes.md',           label: 'linux_inodes.md',           path: '/blog/linux_inodes',           iconName: 'filetext' },
-        ],
-      },
-    ],
+    icon: 'folder',
+    children: PROJECTS.map((p) => ({
+      id: stripMd(p.file),
+      label: p.file,
+      path: `/projects/${stripMd(p.file)}`,
+      icon: 'project' as const,
+    })),
+  },
+  {
+    id: 'blog',
+    label: 'blog',
+    path: '/blog',
+    isFolder: true,
+    defaultOpen: true,
+    icon: 'folder',
+    children: BLOG.map((b) => ({
+      id: stripMd(b.file),
+      label: b.file,
+      path: `/blog/${stripMd(b.file)}`,
+      icon: 'post' as const,
+    })),
   },
 ]
-
-// Maps each file id to the section it belongs to — used by EditorContainer
-// to decide which view to render.
-export type ViewType = 'profile' | 'stack' | 'project' | 'blog'
-
-export const FILE_VIEW_MAP: Record<string, ViewType> = {
-  'profile.md':                 'profile',
-  'tech_stack.md':              'stack',
-  'ci_pipeline.md':             'project',
-  'k8s_monitor.md':             'project',
-  'iac_modules.md':             'project',
-  'docker_deep_dive.md':        'blog',
-  'linux_inodes.md':            'blog',
-}
-
-// Reverse map: URL pathname → file id (for deriving activeFile from URL)
-export const PATH_TO_FILE_ID: Record<string, string> = {
-  '/':                               'profile.md',
-  '/stack':                          'tech_stack.md',
-  '/projects/ci_pipeline':           'ci_pipeline.md',
-  '/projects/k8s_monitor':           'k8s_monitor.md',
-  '/projects/iac_modules':           'iac_modules.md',
-  '/blog/docker_deep_dive':          'docker_deep_dive.md',
-  '/blog/linux_inodes':              'linux_inodes.md',
-}

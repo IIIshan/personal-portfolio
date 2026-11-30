@@ -1,0 +1,316 @@
+.right-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--bg-surface);
+}
+
+.right-panel--inline {
+  width: var(--panel-w);
+  flex-shrink: 0;
+  border-left: 1px solid var(--border-main);
+}
+
+.rp-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: var(--viewheader-h);
+  padding: 0 8px 0 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+
+.rp-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px 0 32px;
+}
+
+.right-panel--inline .rp-scroll {
+  padding-top: 10px;
+}
+
+.rp-section + .rp-section {
+  margin-top: 6px;
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 6px;
+}
+
+.rp-title {
+  font-size: inherit;
+  font-weight: inherit;
+  padding: 0 8px;
+}
+
+.rp-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: 0 8px;
+  border-radius: var(--radius-s);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+  text-align: left;
+}
+
+.rp-toggle .ic {
+  transition: transform var(--dur-fast) ease;
+}
+
+.rp-toggle.is-open .ic {
+  transform: rotate(90deg);
+}
+
+@media (hover: hover) {
+  .rp-toggle:hover {
+    color: var(--fg-pure);
+  }
+}
+
+.rp-count {
+  margin-left: auto;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.rp-body {
+  padding: 4px 16px 10px;
+}
+
+.rp-empty {
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  color: var(--fg-muted);
+  padding: 4px 0;
+}
+
+/* Outline */
+.outline {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--border-main);
+}
+
+.outline-link {
+  position: relative;
+  display: block;
+  padding: 5px 8px 5px 14px;
+  margin-left: -1px;
+  border-left: 2px solid transparent;
+  border-radius: 0 var(--radius-s) var(--radius-s) 0;
+  color: var(--fg-secondary);
+  text-decoration: none;
+  font-size: var(--fs-ui);
+  line-height: 20px;
+  transition: color var(--dur-fast) ease, border-color var(--dur-fast) ease, background-color var(--dur-fast) ease;
+}
+
+.outline-item--3 .outline-link {
+  padding-left: 28px;
+  font-size: var(--fs-meta);
+  color: var(--fg-muted);
+}
+
+@media (hover: hover) {
+  .outline-link:hover {
+    color: var(--fg-pure);
+    background: var(--bg-hover);
+  }
+}
+
+/* Active entry takes the note's section tone, not a global mint (QW1).
+   The 2px marker is .outline-ink, which slides between entries. */
+.outline-ink {
+  position: absolute;
+  left: -1px;
+  top: 0;
+  width: 2px;
+  height: 0;
+  border-radius: 2px;
+  background: var(--tone-hi, var(--tone));
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.outline-ink.is-ready {
+  transition: transform 320ms var(--ease-out), height 320ms var(--ease-out), opacity var(--dur-fast) ease;
+}
+
+.outline-link.is-active {
+  color: var(--fg-pure);
+  font-weight: 500;
+  background: color-mix(in srgb, var(--tone) 10%, transparent);
+}
+
+.outline-link:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Mentions (shared MentionList; the footer's row styles are reset here) */
+.rp-mentions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rp-mentions .mention {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 0;
+  border-bottom: none;
+  font-family: var(--font-mono);
+  font-size: var(--fs-ui);
+}
+
+.rp-mentions .mention-links {
+  gap: 2px 12px;
+}
+
+/* ─── Drawer (tablet) & bottom sheet (phone) ──────────────────────────── */
+
+.rp-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-drawer) - 1);
+  background: var(--scrim);
+  opacity: 0;
+  transition: opacity var(--dur-med) ease;
+}
+
+.rp-scrim.is-open {
+  opacity: 1;
+}
+
+.right-panel--drawer,
+.right-panel--sheet {
+  position: fixed;
+  z-index: var(--z-drawer);
+  box-shadow: var(--shadow-pop);
+  transition: transform var(--dur-med) var(--ease-out);
+}
+
+.right-panel--drawer {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(360px, 88vw);
+  border-left: 1px solid var(--border-main);
+  transform: translateX(100%);
+}
+
+.right-panel--drawer.is-open {
+  transform: none;
+}
+
+.right-panel--sheet {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 78dvh;
+  border-radius: 14px 14px 0 0;
+  border-top: 1px solid var(--border-main);
+  transform: translateY(100%);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.right-panel--sheet.is-open {
+  transform: none;
+}
+
+.rp-grabber {
+  width: 40px;
+  height: 4px;
+  margin: 8px auto 0;
+  border-radius: 4px;
+  background: var(--border-highlight);
+  flex-shrink: 0;
+}
+
+.right-panel--drawer .rp-header,
+.right-panel--sheet .rp-header {
+  padding: 10px 6px 10px 18px;
+}
+
+.rp-heading {
+  min-width: 0;
+}
+
+.rp-dialog-title {
+  font-family: var(--font-mono);
+  font-size: var(--fs-ui);
+  font-weight: 500;
+  color: var(--fg-pure);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Every stat sits on one centre line, links or not (QW8) */
+.rp-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 12px;
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  color: var(--fg-muted);
+}
+
+.rp-stats > * {
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
+}
+
+.rp-stats a {
+  color: var(--accent-a);
+}
+
+.rp-close {
+  width: 44px;
+  height: 44px;
+}
+
+.right-panel--sheet .outline-link,
+.right-panel--drawer .outline-link {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  font-size: var(--fs-small);
+}
+
+.right-panel--sheet .outline-item--3 .outline-link,
+.right-panel--drawer .outline-item--3 .outline-link {
+  font-size: var(--fs-ui);
+}
+
+@media (pointer: coarse) {
+  .outline-link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .rp-mentions {
+    gap: 14px;
+  }
+  .rp-mentions .mention-links {
+    gap: 12px 14px;
+  }
+  .rp-stats > * {
+    min-height: 44px;
+  }
+}

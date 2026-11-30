@@ -1,0 +1,67 @@
+.local-graph {
+  margin: 4px 0 8px;
+}
+
+.lg-canvas {
+  position: relative;
+  height: 260px;
+  border: 1px solid var(--border-main);
+  border-radius: var(--radius-l);
+  background:
+    radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--tone, var(--accent-primary)) calc(6% * var(--glow-k)), transparent), transparent 62%),
+    var(--bg-base);
+  overflow: hidden;
+}
+
+/* Right panel: smaller, flush with the panel's own rhythm */
+.local-graph--panel {
+  margin: 0;
+}
+
+.local-graph--panel .lg-canvas {
+  height: 240px;
+  border-radius: var(--radius-m);
+}
+
+.local-graph--panel .lg-caption {
+  margin-top: 6px;
+}
+
+.lg-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-top: 10px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  color: var(--fg-muted);
+}
+
+.lg-open {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap-min);
+  color: var(--accent-a);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .lg-open:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+@media (max-width: 767px) {
+  .lg-canvas {
+    height: 280px;
+    border-radius: var(--radius-m);
+  }
+  .local-graph--panel .lg-canvas {
+    height: 240px;
+  }
+}

@@ -1,0 +1,144 @@
+.boot {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-boot);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 24px;
+  background-color: var(--bg-boot);
+  cursor: default;
+  transition: background-color 340ms ease;
+}
+
+.boot:focus,
+.boot:focus-visible {
+  outline: none;
+}
+
+/* Exit: the backdrop dissolves into the workspace underneath */
+.boot--exit {
+  background-color: transparent;
+  pointer-events: none;
+}
+
+.boot-col {
+  /* one centred column, sharing the hint's axis */
+  width: min(46ch, 100%);
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.boot-glyph {
+  width: 28px;
+  height: 28px;
+  color: var(--accent-primary-hi);
+  filter: drop-shadow(0 0 calc(10px * var(--glow-k)) color-mix(in srgb, var(--accent-primary) 50%, transparent));
+  transform-origin: 50% 50%;
+  animation: bootGlyph 420ms var(--ease-out) backwards;
+}
+
+.boot-glyph.is-flying {
+  transition: transform 290ms cubic-bezier(0.5, 0, 0.2, 1), opacity 110ms ease 190ms;
+  opacity: 0;
+}
+
+.boot-log {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: calc(4 * 20px + 3 * 8px);
+  font-family: var(--font-mono);
+  font-size: var(--fs-ui);
+  line-height: 20px;
+  color: var(--fg-muted);
+}
+
+.boot-line {
+  display: flex;
+  gap: 12px;
+}
+
+.boot-prompt {
+  color: var(--fg-faint);
+  width: 1ch;
+  flex-shrink: 0;
+}
+
+.boot-caret {
+  display: inline-block;
+  width: 8px;
+  height: 15px;
+  margin-left: 2px;
+  vertical-align: -2px;
+  background: var(--accent-primary-hi);
+  opacity: 0.75;
+}
+
+.boot-line--ready {
+  color: var(--accent-primary);
+  animation: bootReady 260ms var(--ease-out) both;
+  /* neon moment (dark only) */
+  text-shadow: 0 0 calc(12px * var(--glow-k)) color-mix(in srgb, var(--accent-primary) 55%, transparent);
+}
+
+.boot-line--ready .boot-prompt {
+  color: var(--accent-primary);
+}
+
+.boot-bar {
+  width: 240px;
+  max-width: 100%;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--border-subtle);
+  overflow: hidden;
+}
+
+.boot-bar-fill {
+  height: 100%;
+  background: var(--accent-primary-hi);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  box-shadow: 0 0 calc(8px * var(--glow-k)) var(--accent-primary);
+}
+
+.boot-log,
+.boot-bar,
+.boot-hint {
+  transition: opacity 240ms ease, transform 300ms var(--ease-out);
+}
+
+.boot--exit .boot-log,
+.boot--exit .boot-bar,
+.boot--exit .boot-hint {
+  opacity: 0;
+  transform: scale(0.98);
+}
+
+.boot-hint {
+  position: absolute;
+  bottom: max(28px, env(safe-area-inset-bottom));
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  color: var(--fg-muted);
+}
+
+@keyframes bootGlyph {
+  from {
+    opacity: 0;
+    transform: scale(0.8) rotate(-8deg);
+  }
+}
+
+@keyframes bootReady {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+}

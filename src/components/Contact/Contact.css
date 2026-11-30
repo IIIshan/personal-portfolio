@@ -1,0 +1,98 @@
+/* Contact chips / icons. Sized to their content: a chip is as wide as its handle,
+   24px tall (32px on touch, with a 44px hit area). Glyphs are monochrome — cyan,
+   the link colour — never brand colours. */
+
+.contact-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.contact-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 8px 0 7px;
+  border: 1px solid var(--border-main);
+  border-radius: var(--radius-s);
+  background: var(--bg-raised);
+  color: var(--fg-primary);
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color var(--dur-fast) ease, color var(--dur-fast) ease, background-color var(--dur-fast) ease;
+}
+
+.contact-chip .ic {
+  color: var(--accent-a);
+}
+
+@media (hover: hover) {
+  .contact-chip:hover {
+    color: var(--fg-pure);
+    border-color: color-mix(in srgb, var(--accent-a) 70%, var(--border-main));
+    background: color-mix(in srgb, var(--accent-a) 7%, var(--bg-raised));
+  }
+}
+
+.contact-chip:focus-visible {
+  outline-offset: 1px;
+}
+
+/* Icon-only row (sidebar footer) */
+.contact-icons {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.contact-icon {
+  color: var(--fg-muted);
+}
+
+@media (hover: hover) {
+  .contact-icon:hover {
+    color: var(--accent-a);
+  }
+}
+
+/* Non-interactive line (hover preview) */
+.contact-line {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.contact-line-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.contact-line-item .ic {
+  color: var(--accent-a);
+}
+
+@media (pointer: coarse) {
+  .contact-chips {
+    gap: 12px 8px;
+  }
+  .contact-chip {
+    height: 32px;
+    padding: 0 10px 0 9px;
+  }
+  /* 44px touch target without inflating the chip */
+  .contact-chip::after {
+    content: '';
+    position: absolute;
+    inset: -6px -4px;
+  }
+  .contact-icon {
+    width: 44px;
+    height: 44px;
+  }
+}

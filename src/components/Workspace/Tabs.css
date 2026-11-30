@@ -1,95 +1,274 @@
-.tabs {
-  height: 40px;
-  border-bottom: 1px solid var(--border-main);
-  display: flex;
-  align-items: center;
-  padding: 0 16px;
-  z-index: 1;
-  background: var(--bg-base);
+.tabs-bar {
+  position: relative;
+  height: var(--tabs-h);
   flex-shrink: 0;
-  overflow-x: auto;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-main);
 }
 
-.tabs--empty {
-  background: var(--bg-base);
+/* The strip overlaps the bar's bottom rule by 1px so the active tab (and its
+   ears) can cover it and become one surface with the page. */
+.tabs {
+  position: relative;
+  z-index: 1;
+  height: calc(100% + 1px);
+  margin-bottom: -1px;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 0 10px;
+  scroll-padding-inline: 10px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+
+/* Overflow cue: fade the edge that has more tabs behind it */
+.tabs-bar::before,
+.tabs-bar::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 48px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-fast) ease;
+  z-index: 1;
+}
+
+.tabs-bar::before {
+  left: 0;
+  background: linear-gradient(90deg, var(--bg-surface), transparent);
+}
+
+.tabs-bar::after {
+  right: 0;
+  background: linear-gradient(-90deg, var(--bg-surface), transparent);
+}
+
+.tabs-bar.fade-left::before,
+.tabs-bar.fade-right::after {
+  opacity: 1;
 }
 
 .tab {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--fg-secondary);
-  padding: 0 16px;
-  height: 100%;
+  position: relative;
   display: flex;
   align-items: center;
-  border-right: 1px solid var(--border-main);
-  border-left: 1px solid transparent;
-  border-top: 2px solid transparent;
-  cursor: pointer;
+  /* "fit" sizing: a tab is as wide as its name, so labels stay readable;
+     past the bar's width the strip scrolls (edge fades show it) */
+  flex: 0 0 auto;
+  min-width: 96px;
+  max-width: 240px;
+  height: 33px;
+  border-radius: 8px 8px 0 0;
+  color: var(--fg-muted);
+  transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+
+/* Inactive tabs are quiet text: no divider, no colour mark. The active tab
+   carries the section tone in its dot and the sliding rule below. */
+.tab {
   position: relative;
-  user-select: none;
-  white-space: nowrap;
-  flex-shrink: 0;
-  transition: color 0.15s ease, background 0.15s ease;
+  display: flex;
+  align-items: center;
+  /* "fit" sizing: a tab is as wide as its name, so labels stay readable;
+     past the bar's width the strip scrolls (edge fades show it) */
+  flex: 0 0 auto;
+  min-width: 96px;
+  max-width: 240px;
+  height: 33px;
+  border-radius: 8px 8px 0 0;
+  color: var(--fg-muted);
+  transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
 }
 
-.tab:first-child {
-  border-left: 1px solid var(--border-main);
+@media (hover: hover) {
+  .tab:hover {
+    color: var(--fg-primary);
+  }
+  .tab:not(.is-active):hover .tab-button {
+    background: var(--bg-hover);
+  }
 }
 
-.tab:hover {
-  color: var(--fg-primary);
+/* Active tab: the page itself, rising out of the strip, with inverse-radius
+   "ears" at both bottom corners. One drop-shadow outlines tab + ears. */
+.tab.is-active {
+  z-index: 1;
+  background: var(--bg-base);
+  color: var(--fg-pure);
+  filter: drop-shadow(0 -1px 0 var(--border-main)) drop-shadow(1px 0 0 var(--border-main))
+    drop-shadow(-1px 0 0 var(--border-main));
 }
 
-.tab.active {
-  color: var(--accent-primary);
-  background: var(--bg-code);
-  border-top: 2px solid var(--accent-primary);
+.tab.is-active::before,
+.tab.is-active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  width: 8px;
+  height: 8px;
+  pointer-events: none;
 }
 
-/* Close button */
-.tab .close {
-  margin-left: 10px;
-  background: none;
-  border: none;
+.tab.is-active::before {
+  left: -8px;
+  background: radial-gradient(circle at 0 0, transparent 7.5px, var(--bg-base) 8px);
+}
+
+.tab.is-active::after {
+  right: -8px;
+  background: radial-gradient(circle at 100% 0, transparent 7.5px, var(--bg-base) 8px);
+}
+
+/* Section-coloured rule that slides to the active tab (Tabs.tsx places it). */
+.tab-ink {
+  position: absolute;
+  left: 0;
+  bottom: 31px; /* the active tab's top edge (tab 33px − rule 2px) */
+  z-index: 2;
+  height: 2px;
+  width: 0;
+  border-radius: 2px;
+  pointer-events: none;
+  background: var(--ink-tone, var(--accent-primary));
+  /* the active-tab neon moment (dark only) */
+  box-shadow: 0 0 calc(8px * var(--glow-k)) color-mix(in srgb, var(--ink-tone, var(--accent-primary)) 55%, transparent);
+}
+
+.tab-ink.is-ready {
+  transition: transform 260ms var(--ease-out), width 260ms var(--ease-out), background-color 260ms ease,
+    opacity var(--dur-fast) ease;
+}
+
+/* Tabs grow in when opened and collapse when closed. */
+.tab.is-entering {
+  animation: tabIn 180ms var(--ease-out) both;
+}
+
+.tab.is-closing {
+  pointer-events: none;
+  animation: tabOut 150ms var(--ease-in, ease-in) both;
+}
+
+@keyframes tabIn {
+  from {
+    min-width: 0;
+    max-width: 0;
+    opacity: 0;
+  }
+  to {
+    min-width: 96px;
+    max-width: 240px;
+    opacity: 1;
+  }
+}
+
+@keyframes tabOut {
+  to {
+    min-width: 0;
+    max-width: 0;
+    opacity: 0;
+    padding: 0;
+  }
+}
+
+.tab-button {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  align-self: flex-start;
+  height: calc(100% - 1px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px 0 12px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-ui);
+  line-height: 20px;
   color: inherit;
-  font-size: 14px;
-  line-height: 1;
-  padding: 0 2px;
-  cursor: pointer;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  border-radius: 6px 6px 0 0;
+  transition: background-color var(--dur-fast) ease, scale 120ms ease;
+}
+
+.tab.is-active .tab-button {
+  overflow: visible;
+}
+
+.tab-button:focus-visible {
+  outline-offset: -2px;
+}
+
+.tab-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--tone-hi, var(--tone));
   opacity: 0;
-  transition: opacity 0.15s ease;
+}
+
+.tab.is-active .tab-dot {
+  opacity: 1;
+}
+
+.tab.is-active .tab-label {
+  font-weight: 500;
+}
+
+.tab-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tab-close {
+  position: relative;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
   display: flex;
   align-items: center;
   justify-content: center;
+  border-radius: var(--radius-s);
+  color: var(--fg-muted);
+  opacity: 0;
+  transition: opacity var(--dur-fast) ease, background-color var(--dur-fast) ease;
 }
 
-.tab:hover .close {
-  opacity: 0.5;
+.tab.is-active .tab-close,
+.tab-button:focus-visible .tab-close {
+  opacity: 1;
 }
 
-.tab.active .close {
-  opacity: 0.4;
-}
-
-.tab .close:hover {
-  opacity: 1 !important;
-}
-
-/* ─── Mobile responsive ──────────────────────────────────────────────────── */
-@media (max-width: 767px) {
-  /* P0: Close buttons invisible on touch — always show on active tab */
-  .tab.active .close {
-    opacity: 0.5;
+@media (hover: hover) {
+  .tab:hover .tab-close {
+    opacity: 1;
   }
-
-  /* P3: Tighter tab padding */
-  .tab {
-    padding: 0 10px;
+  .tab-close:hover {
+    background: var(--bg-active);
+    color: var(--fg-pure);
   }
+}
 
-  /* P3: Horizontal scroll optimization */
-  .tabs {
-    touch-action: pan-x;
+@media (pointer: coarse) {
+  .tab-close {
+    opacity: 1;
+  }
+  .tab-close::before {
+    content: '';
+    position: absolute;
+    inset: -12px;
   }
 }

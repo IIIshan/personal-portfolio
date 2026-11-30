@@ -1,0 +1,89 @@
+.mobile-top {
+  height: calc(48px + env(safe-area-inset-top));
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px 0 4px;
+  padding-top: env(safe-area-inset-top);
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-main);
+  z-index: var(--z-sticky);
+}
+
+.mobile-btn {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: var(--radius-m);
+}
+
+.mobile-crumbs {
+  flex: 1;
+}
+
+.mobile-crumbs ol {
+  justify-content: flex-start;
+  font-size: var(--fs-ui);
+}
+
+.mobile-crumbs .crumb-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 8px;
+}
+
+.mobile-crumbs .crumb--current {
+  color: var(--fg-pure);
+}
+
+.mobile-top-empty {
+  font-family: var(--font-mono);
+  font-size: var(--fs-ui);
+  color: var(--fg-muted);
+}
+
+.mobile-bottom {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 52px;
+  padding: 4px 6px 4px 16px;
+  padding-bottom: calc(4px + env(safe-area-inset-bottom));
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-main);
+}
+
+.mobile-stats {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  color: var(--fg-muted);
+}
+
+/* 360px: "12 min · 2,007 wo…" — keep the reading time, drop the word count. */
+@media (max-width: 379px) {
+  .ms-part--reading + .ms-part--words {
+    display: none;
+  }
+}
+
+.mobile-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.mobile-actions .icon-btn {
+  color: var(--fg-secondary);
+}

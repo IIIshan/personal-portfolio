@@ -1,0 +1,105 @@
+.ribbon {
+  width: var(--ribbon-w);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 0;
+  padding-bottom: 10px;
+  background: var(--bg-void);
+  border-right: 1px solid var(--border-subtle);
+  z-index: calc(var(--z-workspace) + 10);
+}
+
+.ribbon-btn {
+  width: 34px;
+  height: 34px;
+  position: relative;
+}
+
+/* Tooltip to the right, Obsidian-style */
+.ribbon-btn[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: calc(100% + 10px);
+  top: 50%;
+  transform: translate(-4px, -50%);
+  white-space: pre;
+  padding: 5px 9px;
+  border-radius: var(--radius-s);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-pop);
+  color: var(--fg-primary);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-fast) ease, transform var(--dur-fast) ease;
+  z-index: var(--z-preview);
+}
+
+.ribbon-btn:focus-visible::after {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+@media (hover: hover) {
+  .ribbon-btn:hover::after {
+    opacity: 1;
+    transform: translate(0, -50%);
+    transition-delay: 350ms;
+  }
+}
+
+.ribbon-btn:focus-visible::after {
+  transition-delay: 0ms;
+}
+
+.ribbon-btn[aria-current='page'],
+.ribbon-btn.is-active {
+  color: var(--tone, var(--fg-pure));
+  background: color-mix(in srgb, var(--tone, var(--fg-pure)) 10%, transparent);
+}
+
+.ribbon-btn[aria-pressed='true'] {
+  color: var(--fg-primary);
+}
+
+.ribbon-bottom {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Tooltip arrow */
+.ribbon-btn[data-tip]::before {
+  content: '';
+  position: absolute;
+  left: calc(100% + 6px);
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  background: var(--bg-raised);
+  transform: translate(-4px, -50%) rotate(45deg);
+  box-shadow: -1px 1px 0 var(--border-main);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-fast) ease, transform var(--dur-fast) ease;
+  z-index: calc(var(--z-preview) + 1);
+}
+
+.ribbon-btn:focus-visible::before {
+  opacity: 1;
+  transform: translate(0, -50%) rotate(45deg);
+}
+
+@media (hover: hover) {
+  .ribbon-btn:hover::before {
+    opacity: 1;
+    transform: translate(0, -50%) rotate(45deg);
+    transition-delay: 350ms;
+  }
+}

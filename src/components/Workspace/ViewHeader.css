@@ -1,0 +1,94 @@
+.view-header {
+  height: var(--viewheader-h);
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 0 10px;
+  background: var(--bg-base);
+  border-bottom: 1px solid var(--border-subtle);
+  z-index: var(--z-sticky);
+}
+
+.vh-nav,
+.vh-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.vh-actions {
+  justify-content: flex-end;
+}
+
+/* Outline toggle: labelled, so the closed panel stays discoverable. */
+.vh-toggle--labelled {
+  padding: 0 10px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+}
+
+/* Open panel: the note's tone, quietly (QW1) */
+.vh-toggle[aria-expanded='true'] {
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 10%, transparent);
+}
+
+/* Breadcrumbs (shared with the mobile top bar) — quiet wayfinding, not a title */
+.crumbs {
+  min-width: 0;
+}
+
+.crumbs ol {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.crumb {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  color: var(--fg-faint);
+}
+
+.crumb--current {
+  color: var(--fg-secondary);
+  font-weight: 500;
+  overflow: hidden;
+}
+
+.crumb--current span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.crumb-link {
+  color: var(--fg-muted);
+  text-decoration: none;
+  padding: 3px 4px;
+  border-radius: var(--radius-s);
+  opacity: 0.8;
+  transition: opacity var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+
+@media (hover: hover) {
+  .crumb-link:hover {
+    color: var(--fg-pure);
+    opacity: 1;
+    background: var(--bg-hover);
+  }
+}
+
+.crumb-sep {
+  padding: 0 6px;
+  color: var(--fg-faint);
+  opacity: 0.65;
+}

@@ -1,0 +1,21 @@
+/* A project's source line: brand mark + the authored text (never a link —
+   content.ts carries no URL for it). */
+.proj-src {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  vertical-align: middle;
+}
+
+.proj-src-ic {
+  flex: none;
+  color: var(--accent-a);
+}
+
+.proj-src-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

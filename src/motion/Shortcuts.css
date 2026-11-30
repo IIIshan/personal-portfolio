@@ -1,0 +1,119 @@
+/* Which-key hint (pending `g` chord) */
+.which-key {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--status-h) + 16px);
+  z-index: var(--z-palette);
+  translate: -50% 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  max-width: calc(100vw - 32px);
+  padding: 8px 14px;
+  border-radius: var(--radius-l);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-pop);
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  color: var(--fg-secondary);
+  animation: toastIn 220ms var(--ease-spring) both;
+}
+
+.which-key-arrow {
+  color: var(--fg-muted);
+  margin-left: -6px;
+}
+
+.which-key-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.which-key kbd {
+  color: var(--accent-primary);
+}
+
+/* Shortcuts dialog */
+.sc-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-palette);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 12vh 16px 16px;
+  background: var(--scrim);
+  animation: cpFade 140ms ease both;
+}
+
+.sc {
+  width: 100%;
+  max-width: 440px;
+  max-height: 76dvh;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-l);
+  background: var(--bg-overlay);
+  box-shadow: var(--shadow-pop), var(--glow-palette);
+  overflow: hidden;
+  animation: cpIn 180ms var(--ease-out) both;
+}
+
+.sc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 44px;
+  padding: 0 8px 0 16px;
+  border-bottom: 1px solid var(--border-main);
+}
+
+.sc-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-ui);
+  font-weight: 500;
+  color: var(--fg-pure);
+}
+
+.sc-title .ic {
+  color: var(--accent-primary);
+}
+
+.sc-body {
+  overflow-y: auto;
+  padding: 4px 16px 14px;
+}
+
+.sc-group + .sc-group {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.sc-group-title {
+  padding: 12px 0 4px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+.sc-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 30px;
+  font-size: var(--fs-ui);
+  color: var(--fg-primary);
+}
+
+.sc-row dd {
+  flex-shrink: 0;
+}

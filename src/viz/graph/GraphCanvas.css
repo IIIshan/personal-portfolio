@@ -1,0 +1,203 @@
+/* Graph marks use their own validated steps of the section hues (dataviz
+   lightness band + CVD checks); the neon brand accents stay for UI text.
+   Shared by the graph view, the local graphs and the charts in src/viz. */
+:root {
+  --g-profile: #13b059;
+  --g-stack: #108cb9;
+  --g-project: #d04809;
+  --g-blog: #a867e5;
+  --g-tag: #6e6e74;
+  /* resting links ≈2:1 on the canvas: the structure stays readable */
+  --g-edge: #3c3c42;
+  --g-surface: var(--bg-base);
+}
+
+[data-theme='light'] {
+  --g-profile: #33844d;
+  --g-stack: #20699a;
+  --g-project: #b8410e;
+  --g-blog: #7038c0;
+  --g-tag: #8f8f8f;
+  --g-edge: #b4b4b4;
+}
+
+.g-tone-profile { --g: var(--g-profile); }
+.g-tone-stack   { --g: var(--g-stack); }
+.g-tone-project { --g: var(--g-project); }
+.g-tone-blog    { --g: var(--g-blog); }
+.g-tone-tag     { --g: var(--g-tag); }
+
+.gc-stage {
+  position: relative;
+  overflow: hidden;
+  /* touch: taps select, vertical swipes still scroll the page */
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.gc-stage--pan {
+  touch-action: none;
+}
+
+.gc-canvas {
+  display: block;
+}
+
+.gc-stage--pan .gc-canvas {
+  cursor: grab;
+}
+
+.gc-canvas.is-panning,
+.gc-canvas.is-dragging {
+  cursor: grabbing !important;
+}
+
+.gc-tip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 240px;
+  padding: 7px 10px;
+  border-radius: var(--radius-s);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-pop);
+  pointer-events: none;
+  white-space: nowrap;
+  will-change: transform;
+  animation: gcTipIn 140ms var(--ease-out) both;
+}
+
+@keyframes gcTipIn {
+  from {
+    opacity: 0;
+  }
+}
+
+.gc-tip-title {
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  color: var(--fg-pure);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gc-tip-meta {
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  color: var(--fg-muted);
+}
+
+/* Touch selection: first tap selects, Open (or a second tap) opens */
+.gc-card {
+  position: absolute;
+  z-index: 4;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 6px 6px 6px 14px;
+  border-radius: var(--radius-m);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-pop);
+  animation: gcCardIn 180ms var(--ease-out) both;
+}
+
+.gc-card--bottom {
+  bottom: 12px;
+}
+
+.gc-card--below {
+  bottom: 8px;
+  left: 8px;
+  right: 8px;
+}
+
+@keyframes gcCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.gc-card-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--g);
+  flex-shrink: 0;
+}
+
+.gc-card-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.gc-card-title {
+  font-family: var(--font-mono);
+  font-size: var(--fs-ui);
+  color: var(--fg-pure);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gc-card-title--name {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.gc-card-meta {
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  color: var(--fg-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gc-card-open {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius-s);
+  border: 1px solid color-mix(in srgb, var(--g) 60%, var(--border-main));
+  color: var(--fg-pure);
+  font-family: var(--font-mono);
+  font-size: var(--fs-ui);
+  font-weight: 500;
+}
+
+.gc-card-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-s);
+  color: var(--fg-muted);
+}
+
+@media (hover: hover) {
+  .gc-card-open:hover {
+    background: var(--bg-hover);
+  }
+  .gc-card-close:hover {
+    color: var(--fg-pure);
+    background: var(--bg-hover);
+  }
+}
+
+.gc-card-open:active,
+.gc-card-close:active {
+  background: var(--bg-active);
+}

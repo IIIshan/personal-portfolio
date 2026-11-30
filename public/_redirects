@@ -1,11 +1,13 @@
-# Cloudflare Pages does not do SPA fallback automatically.
-# Every route in src/data/fileTree.ts must appear here, or a refresh on that
-# URL returns the Pages 404 page instead of the app.
-# Keep this list in sync when adding a route.
-#
-# Note: no /* wildcard on purpose. Pages applies redirects even when a static
-# asset matches, so /* would swallow /assets/*.js and break the site.
+# Cloudflare Pages has no SPA fallback: every route the vault can open must
+# rewrite to index.html, or a refresh returns the Pages 404.
+# No /* wildcard: Pages applies redirects even when an asset matches, so a
+# wildcard would swallow /assets/*.js and break the site.
 
-/stack               /index.html  200
-/projects/*          /index.html  200
-/blog/*              /index.html  200
+/stack        /index.html  200
+/projects     /index.html  200
+/projects/*   /index.html  200
+/blog         /index.html  200
+/blog/*       /index.html  200
+/graph        /index.html  200
+/tags         /index.html  200
+/tags/*       /index.html  200
